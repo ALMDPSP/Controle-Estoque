@@ -331,7 +331,7 @@ def relatorio(dados, gestao, filtros):
     else: story.append(Paragraph('Sem falta calculada de equipamentos no período.',styles['Normal']))
     story += [Spacer(1,12),Paragraph('Previsão global por Entrada de TI, após as reservas confirmadas. Previsão não confirma reserva. Registros de estoque são reservados integralmente; lotes podem exceder o kit. Histórico disponível a partir desta atualização.',styles['CellExp'])]
     def footer(canvas,doc):
-        canvas.setFont('Helvetica',8);canvas.setFillColor(colors.HexColor('#61778b'));canvas.drawString(15*mm,10*mm,'DPSP | Expansão');canvas.drawRightString(282*mm,10*mm,f'Página {doc.page}')
+        canvas.setFont('Helvetica',8);canvas.setFillColor(colors.HexColor('#61778b'));canvas.drawString(15*mm,10*mm,'Expansão de TI');canvas.drawRightString(282*mm,10*mm,f'Página {doc.page}')
     doc.build(story,onFirstPage=footer,onLaterPages=footer);buf.seek(0);return buf
 
 

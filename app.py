@@ -9600,7 +9600,7 @@ def _pdf_relatorio_cd(titulo, dados, tipo="", filtros=None):
         c.roundRect(margem, page_h - 13.2 * mm, 18 * mm, 8.2 * mm, 3 * mm, stroke=0, fill=1)
         c.setFillColor(colors.HexColor("#07131F"))
         c.setFont("Helvetica-Bold", 7.8)
-        c.drawCentredString(margem + 9 * mm, page_h - 10.4 * mm, "DPSP")
+        c.drawCentredString(margem + 9 * mm, page_h - 10.4 * mm, "TI")
         c.setFillColor(colors.white)
         c.setFont("Helvetica-Bold", 8.2)
         c.drawString(margem + 22 * mm, page_h - 9 * mm, "CONTROLE DE ESTOQUE | ESTOQUE CD")

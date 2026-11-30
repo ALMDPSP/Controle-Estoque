@@ -22,7 +22,7 @@ body{overflow-x:hidden}header{padding-left:16px!important;padding-right:16px!imp
 </style>
 <nav class="app-menu" id="app-menu">
   <button type="button" class="app-mobile-toggle" id="app-mobile-toggle" aria-expanded="false" aria-controls="app-menu-links"><span>☰</span><span class="mobile-label">Menu</span></button>
-  <div class="app-sidebar-brand"><div class="brand-mark">DPSP</div><div class="brand-copy"><strong>Controle de Estoque</strong><span>Ambiente premium para operação, expedição e implantação.</span><small>Versão · {{ app_version }}</small></div></div>
+  <div class="app-sidebar-brand"><div class="brand-mark">TI</div><div class="brand-copy"><strong>Controle de Estoque</strong><span>Ambiente premium para operação, expedição e implantação.</span><small>Versão · {{ app_version }}</small></div></div>
   <div class="app-menu-left" id="app-menu-links">
     <a href="{{ url_for('dashboard') }}" class="{{ 'ativo' if request.endpoint == 'dashboard' else '' }}"><span class="nav-ico">◉</span>Dashboard</a>
     <a href="{{ url_for('pagina_agente_ia') }}" class="app-ai-link {{ 'ativo' if request.endpoint == 'pagina_agente_ia' else '' }}"><span class="nav-ico">✦</span>Agente IA</a>
@@ -33,20 +33,12 @@ body{overflow-x:hidden}header{padding-left:16px!important;padding-right:16px!imp
     <a href="{{ url_for('pagina_expedicao') }}" class="{{ 'ativo' if request.endpoint == 'pagina_expedicao' else '' }}"><span class="nav-ico">⇆</span>Expedição</a>
     {% endif %}
     <a href="{{ url_for('pagina_produtos') }}" class="{{ 'ativo' if request.endpoint == 'pagina_produtos' else '' }}"><span class="nav-ico">▦</span>Cadastro de Produtos</a>
-    {% if role == 'consulta' %}
-    <a href="#" class="app-admin-locked" data-role-locked="Orçamento" title="Orçamento bloqueado para o perfil Consulta"><span class="nav-ico">◔</span>🔒 Orçamento</a>
-    {% else %}
-    <a href="{{ url_for('pagina_orcamento') }}" class="{{ 'ativo' if request.endpoint == 'pagina_orcamento' else '' }}"><span class="nav-ico">◔</span>Orçamento</a>
-    {% endif %}
     <a href="{{ url_for('pagina_imobilizados') }}" class="{{ 'ativo' if request.endpoint == 'pagina_imobilizados' else '' }}"><span class="nav-ico">⬡</span>Imobilizados</a>
     <a href="{{ url_for('pagina_filiais') }}" class="{{ 'ativo' if request.endpoint in ['pagina_filiais','pagina_filial_detalhe'] else '' }}"><span class="nav-ico">⌘</span>Filiais</a>
-    <a href="{{ url_for('pagina_equipamentos_parque') }}" class="{{ 'ativo' if request.endpoint == 'pagina_equipamentos_parque' else '' }}"><span class="nav-ico">◉</span>Equipamentos no Parque</a>
     <a href="{{ url_for('pagina_projecao_lojas') }}" class="{{ 'ativo' if request.endpoint == 'pagina_projecao_lojas' else '' }}"><span class="nav-ico">◍</span>Projeção de abertura e lojas</a>
     {% if site_area == 'expansao' %}<a href="{{ url_for('pagina_manuais') }}" class="{{ 'ativo' if request.endpoint == 'pagina_manuais' else '' }}"><span class="nav-ico">▤</span>Manuais e Procedimentos</a>{% endif %}
     <a href="{{ url_for('pagina_acompanhamento_expansao') }}" class="{{ 'ativo' if request.endpoint == 'pagina_acompanhamento_expansao' else '' }}"><span class="nav-ico">◔</span>Acompanhamento de Expansão</a>
     {% if site_area == 'expansao' %}<a href="{{ url_for('pagina_checklist') }}" class="{{ 'ativo' if request.endpoint == 'pagina_checklist' else '' }}"><span class="nav-ico">✓</span>Checklist de Inauguração</a>{% endif %}
-    <a href="{{ url_for('pagina_cockpit_implantacao') }}" class="{{ 'ativo' if request.endpoint == 'pagina_cockpit_implantacao' else '' }}"><span class="nav-ico">▦</span>Cockpit de Implantação</a>
-    <a href="{{ url_for('pagina_leitor_codigo') }}" class="{{ 'ativo' if request.endpoint == 'pagina_leitor_codigo' else '' }}"><span class="nav-ico">⌁</span>Leitor</a>
     <a href="{{ url_for('pagina_loja_virtual') }}" class="{{ 'ativo' if request.endpoint == 'pagina_loja_virtual' else '' }}"><span class="nav-ico">◨</span>Loja Virtual 3D</a>
     <a href="{{ url_for('pagina_acesso_celular') }}" class="{{ 'ativo' if request.endpoint == 'pagina_acesso_celular' else '' }}"><span class="nav-ico">▦</span>Celular</a>
     <a href="{{ url_for('pagina_historico') }}" class="{{ 'ativo' if request.endpoint == 'pagina_historico' else '' }}"><span class="nav-ico">◴</span>Histórico</a>
@@ -66,7 +58,6 @@ body{overflow-x:hidden}header{padding-left:16px!important;padding-right:16px!imp
   </div>
   <div class="app-menu-right">
     <div class="global-search-wrap">
-      <a class="app-scan-link" href="{{ url_for('pagina_leitor_codigo') }}" title="Ler código de barras pela câmera" aria-label="Abrir leitor de código de barras">▦</a>
       <input class="global-search" data-global-search placeholder="Pesquisar código, serial, patrimônio, filial..." autocomplete="off">
       <div class="global-search-results" data-global-results></div>
     </div>

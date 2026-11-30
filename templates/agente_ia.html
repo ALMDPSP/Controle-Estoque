@@ -41,7 +41,7 @@ main{padding:24px 32px 60px;max-width:1500px;margin:auto}.layout{display:grid;gr
       </div>
       <div class="messages" id="messages">
         <div class="welcome" id="welcome">
-          <strong>Olá, {{ username }}.</strong> Posso consultar os dados atuais do Controle de Ativos e cruzar informações entre estoque, kit padrão, filiais, projeção e acompanhamento de expansão. {% if role != 'consulta' %}Também posso analisar o orçamento e a sugestão de pedido de compra.{% endif %}
+          <strong>Olá, {{ username }}.</strong> Posso consultar os dados atuais do Controle de Ativos e cruzar informações entre estoque, kit padrão, filiais, projeção e acompanhamento de expansão. 
         </div>
       </div>
       <div class="composer">
@@ -62,7 +62,7 @@ main{padding:24px 32px 60px;max-width:1500px;margin:auto}.layout{display:grid;gr
           <button type="button" data-question="Temos estoque suficiente para atender as lojas que estão a inaugurar? Mostre capacidade, risco e os principais itens faltantes."><span>CAPACIDADE</span>Estoque x próximas lojas</button>
           <button type="button" data-question="Quais são os itens mais críticos do estoque de Expansão para as próximas inaugurações?"><span>ALERTAS</span>Itens críticos da expansão</button>
           <button type="button" data-question="Resuma a projeção de abertura de lojas por estado e destaque onde há maior volume de inaugurações."><span>PROJEÇÃO</span>Lojas por estado</button>
-          {% if role != 'consulta' %}<button type="button" data-question="Analise o pedido sugerido de compra do Orçamento. Mostre valor previsto, saldo da PEPI, itens para comprar e eventuais pendências de custo."><span>ORÇAMENTO</span>Analisar pedido sugerido</button>{% endif %}
+          {% if role != 'consulta' %}{% endif %}
         </div>
       </section>
 

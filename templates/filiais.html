@@ -27,8 +27,8 @@ dialog{border:1px solid var(--line);background:var(--panel);color:var(--text);bo
   {% if role in ['admin','gestor','operador','user'] %}<button type="button" class="ui-btn ui-btn-primary" id="btn-cadastro-manual">＋ {% if site_area == 'estoque_cd' %}Cadastrar filial{% else %}Cadastrar loja{% endif %}</button>{% endif %}
   {% if role != 'consulta' %}<a class="ui-btn ui-btn-excel" href="{{ url_for('exportar_filiais_excel') }}">▣ Relatório Excel</a>{% endif %}
   {% if role in ['admin','gestor','operador','user'] %}<button type="button" class="ui-btn ui-btn-import" id="btn-upload-filiais">↑ Importar Excel</button>{% endif %}
-  {% if site_area != 'estoque_cd' %}<a class="ui-btn ui-btn-secondary" href="{{ url_for('pagina_equipamentos_parque') }}">Equipamentos no Parque</a>
-  <a class="ui-btn ui-btn-secondary" href="{{ url_for('pagina_projecao_lojas') }}">Projeção de Lojas</a>{% endif %}
+  
+  <a class="ui-btn ui-btn-secondary" href="{{ url_for('pagina_projecao_lojas') }}">Projeção de Lojas</a>
 </div>
 <main class="page-filiais">
 <section class="branch-hero">

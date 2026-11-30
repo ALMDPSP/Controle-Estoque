@@ -15,7 +15,7 @@
 {% include '_mobile_head.html' %}
 </head>
 <body class="app-standard site-{{ site_area }}">
-<header><div><span class="tag">Dashboard</span><h1>{{ "Visão geral do Estoque CD" if site_area == "estoque_cd" else "Visão geral do estoque" }}</h1><p>{{ "Operação, armazenamento, saldos e movimentações dos Centros de Distribuição do Grupo DPSP." if site_area == "estoque_cd" else "Resumo executivo, alertas de expansão, meta de inauguração salva na simulação e movimentações recentes." }}</p></div><div class="head-actions">{% if role != 'consulta' %}<a class="ui-btn ui-btn-primary" href="{{ url_for('gerar_backup') }}" id="btn-backup-dashboard">Gerar backup agora</a><a class="ui-btn ui-btn-link" href="{{ url_for('pagina_relatorios') }}">Central de relatórios</a>{% endif %}<a class="ui-btn ui-btn-link" href="{{ url_for('index') }}">Abrir Estoque</a><div class="backup-status" id="backup-status"></div></div></header>
+<header><div><span class="tag">Dashboard</span><h1>{{ "Visão geral do Estoque CD" if site_area == "estoque_cd" else "Visão geral do estoque" }}</h1><p>{{ "Operação, armazenamento, saldos e movimentações dos Centros de Distribuição do empresa." if site_area == "estoque_cd" else "Resumo executivo, alertas de expansão, meta de inauguração salva na simulação e movimentações recentes." }}</p></div><div class="head-actions">{% if role != 'consulta' %}<a class="ui-btn ui-btn-primary" href="{{ url_for('gerar_backup') }}" id="btn-backup-dashboard">Gerar backup agora</a><a class="ui-btn ui-btn-link" href="{{ url_for('pagina_relatorios') }}">Central de relatórios</a>{% endif %}<a class="ui-btn ui-btn-link" href="{{ url_for('index') }}">Abrir Estoque</a><div class="backup-status" id="backup-status"></div></div></header>
 {% include '_menu.html' %}
 <main class="page-dashboard">
 <section class="dash-hero">
@@ -43,7 +43,6 @@
     {% else %}
       {% if role != 'consulta' %}<a class="shortcut-card" href="{{ url_for('pagina_expedicao') }}"><div><div class="shortcut-top"><span class="shortcut-icon">⇄</span><span class="shortcut-link">Operação</span></div><h3>Expedição</h3><p>Acessar a baixa de estoque simplificada com foco em envio e conferência.</p></div><span class="shortcut-link">Abrir módulo</span></a>{% else %}<a class="shortcut-card" href="{{ url_for('pagina_filiais') }}"><div><div class="shortcut-top"><span class="shortcut-icon">⌘</span><span class="shortcut-link">Consulta</span></div><h3>Filiais</h3><p>Visualizar as lojas e o status operacional de implantação por filial.</p></div><span class="shortcut-link">Abrir módulo</span></a>{% endif %}
       <a class="shortcut-card" href="{{ url_for('pagina_acompanhamento_expansao') }}"><div><div class="shortcut-top"><span class="shortcut-icon">◎</span><span class="shortcut-link">Planejamento</span></div><h3>Acompanhamento</h3><p>Ir para a fila de expansão e acompanhar Entrada de TI, inauguração e pendências.</p></div><span class="shortcut-link">Abrir módulo</span></a>
-      <a class="shortcut-card" href="{{ url_for('pagina_cockpit_implantacao') }}"><div><div class="shortcut-top"><span class="shortcut-icon">▤</span><span class="shortcut-link">Gestão</span></div><h3>Cockpit</h3><p>Conferir readiness, marcos críticos e pontos de atenção da implantação.</p></div><span class="shortcut-link">Abrir módulo</span></a>
     {% endif %}
   </div>
 </section>
