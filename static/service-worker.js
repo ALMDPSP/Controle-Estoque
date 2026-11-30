@@ -1,4 +1,4 @@
-const CACHE = 'controle-estoque-mobile-dpsp-light-v4.0';
+const CACHE = 'controle-estoque-mobile-light-v4.1';
 const STATIC = [
   '/static/favicon.ico?v=7',
   '/static/favicon-32.png?v=7',
