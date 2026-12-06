@@ -1,0 +1,654 @@
+/* ==========================================================================
+   ui-clean-light-v1.css — Tema claro e clean (v1.0)
+   --------------------------------------------------------------------------
+   Camada visual final do Controle de Estoque. Carregada DEPOIS de
+   ui-premium-v1.5.3.css em templates/_mobile_head.html, por isso vence
+   os gradientes e o tema escuro antigo quando o tema resolvido é claro.
+
+   Regras de escopo (não mexer sem ler isto):
+   - `html:not([data-theme="dark"])` = tema claro (padrão) OU sem tema
+     definido (JS desligado, primeira visita). O seletor de tema em
+     _menu.html continua existindo: quem escolher "Escuro" explicitamente
+     recebe data-theme="dark" e NÃO é afetado por este arquivo.
+   - Não apaga nada do tema antigo: só sobrepõe, com !important apenas
+     onde o CSS legado usa !important, gradientes ou cores fixas.
+   - Um único acento: azul #2563eb. Sem gradientes pesados, sem brilhos,
+     sem grade de fundo. Cards brancos, borda suave, sombra leve.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ */
+/* 1. Tokens — fundo, superfícies, texto e acento                       */
+/* ------------------------------------------------------------------ */
+html:not([data-theme="dark"]) {
+  color-scheme: light !important;
+  --bg: #f6f8fb !important;
+  --panel: #ffffff !important;
+  --panel2: #f8fafc !important;
+  --panel-2: #f8fafc !important;
+  --line: #e5eaf1 !important;
+  --text: #0f1e2e !important;
+  --muted: #64748b !important;
+  --accent: #2563eb !important;
+  --accent2: #1d4ed8 !important;
+  --accent-2: #1d4ed8 !important;
+  --blue: #2563eb !important;
+  --green: #15803d !important;
+  --ok: #15803d !important;
+  --warn: #b45309 !important;
+  --amber: #b45309 !important;
+  --danger: #dc2626 !important;
+  --red: #dc2626 !important;
+  --purple: #6d28d9 !important;
+  --shadow: 0 1px 2px rgba(15, 30, 46, .05), 0 8px 24px rgba(15, 30, 46, .06) !important;
+  --soft-shadow: 0 1px 2px rgba(15, 30, 46, .05), 0 8px 24px rgba(15, 30, 46, .06) !important;
+  background: #f6f8fb !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Base — tipografia e fundo plano                                   */
+/* ------------------------------------------------------------------ */
+html:not([data-theme="dark"]) body,
+html:not([data-theme="dark"]) body.app-standard {
+  background: #f6f8fb !important;
+  background-image: none !important;
+  color: #0f1e2e !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+/* Remove a grade de fundo e os brilhos radiais do tema antigo */
+html:not([data-theme="dark"]) body.app-standard::before,
+html:not([data-theme="dark"]) body.app-standard > header::after {
+  display: none !important;
+  background: none !important;
+}
+html:not([data-theme="dark"]) h1,
+html:not([data-theme="dark"]) h2,
+html:not([data-theme="dark"]) h3 {
+  color: #0f1e2e !important;
+  letter-spacing: -.01em !important;
+}
+html:not([data-theme="dark"]) p,
+html:not([data-theme="dark"]) small,
+html:not([data-theme="dark"]) .muted,
+html:not([data-theme="dark"]) .panel-sub {
+  color: #64748b !important;
+}
+html:not([data-theme="dark"]) a { color: #2563eb !important; }
+html:not([data-theme="dark"]) hr { border-top: 1px solid #e5eaf1 !important; }
+html:not([data-theme="dark"]) code,
+html:not([data-theme="dark"]) .code { color: #1d4ed8 !important; }
+
+/* Scrollbars claras e discretas */
+html:not([data-theme="dark"]) body.app-standard * { scrollbar-color: #cbd5e1 #f6f8fb !important; }
+html:not([data-theme="dark"]) body.app-standard ::-webkit-scrollbar-track { background: #f6f8fb !important; }
+html:not([data-theme="dark"]) body.app-standard ::-webkit-scrollbar-thumb { background: #cbd5e1 !important; border: 2px solid #f6f8fb !important; }
+
+/* ------------------------------------------------------------------ */
+/* 3. Cabeçalho das páginas                                             */
+/* ------------------------------------------------------------------ */
+html:not([data-theme="dark"]) body.app-standard > header {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-bottom: 1px solid #e5eaf1 !important;
+  box-shadow: none !important;
+  padding: 28px 32px 20px !important;
+}
+html:not([data-theme="dark"]) body.app-standard > header h1 {
+  color: #0f1e2e !important;
+  font-weight: 700 !important;
+}
+html:not([data-theme="dark"]) body.app-standard > header p { color: #64748b !important; }
+html:not([data-theme="dark"]) body.app-standard > header .tag,
+html:not([data-theme="dark"]) body.app-standard > header .brand .tag {
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  color: #1d4ed8 !important;
+  border-radius: 999px !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Menu / sidebar                                                    */
+/* ------------------------------------------------------------------ */
+html:not([data-theme="dark"]) .app-menu {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-bottom: 1px solid #e5eaf1 !important;
+  border-right: 1px solid #e5eaf1 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html:not([data-theme="dark"]) .app-sidebar-brand {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e5eaf1 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) .app-sidebar-brand .brand-mark {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) .app-sidebar-brand .brand-copy strong { color: #0f1e2e !important; }
+html:not([data-theme="dark"]) .app-sidebar-brand .brand-copy span { color: #64748b !important; }
+html:not([data-theme="dark"]) .app-sidebar-brand .brand-copy small {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+html:not([data-theme="dark"]) .app-menu a {
+  background: transparent !important;
+  background-image: none !important;
+  border: 1px solid transparent !important;
+  color: #475569 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) .app-menu a:hover {
+  background: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+  color: #0f1e2e !important;
+  transform: none !important;
+}
+html:not([data-theme="dark"]) .app-menu a.ativo {
+  background: #2563eb !important;
+  background-image: none !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, .22) !important;
+}
+html:not([data-theme="dark"]) .app-menu a.app-ai-link {
+  background: #f5f3ff !important;
+  background-image: none !important;
+  border-color: #ddd6fe !important;
+  color: #6d28d9 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) .app-menu a.app-ai-link.ativo {
+  background: #6d28d9 !important;
+  background-image: none !important;
+  border-color: #6d28d9 !important;
+  color: #ffffff !important;
+}
+html:not([data-theme="dark"]) .app-menu a.app-admin-locked {
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #b45309 !important;
+}
+html:not([data-theme="dark"]) .app-menu .nav-ico {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #dbeafe !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) .app-menu a.ativo .nav-ico {
+  background: rgba(255, 255, 255, .18) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, .25) !important;
+}
+html:not([data-theme="dark"]) .app-mobile-toggle {
+  background: #ffffff !important;
+  border-color: #e5eaf1 !important;
+  color: #0f1e2e !important;
+}
+html:not([data-theme="dark"]) .global-search,
+html:not([data-theme="dark"]) .theme-select {
+  background: #ffffff !important;
+  border-color: #dbe2ea !important;
+  color: #0f1e2e !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) .global-search::placeholder { color: #94a3b8 !important; }
+html:not([data-theme="dark"]) .global-search:focus,
+html:not([data-theme="dark"]) .theme-select:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12) !important;
+}
+html:not([data-theme="dark"]) .global-search-results {
+  background: #ffffff !important;
+  border-color: #e5eaf1 !important;
+  box-shadow: 0 12px 32px rgba(15, 30, 46, .10) !important;
+}
+html:not([data-theme="dark"]) .gs-item { color: #0f1e2e !important; }
+html:not([data-theme="dark"]) .gs-item:hover {
+  background: #eff6ff !important;
+  border-color: #dbeafe !important;
+}
+html:not([data-theme="dark"]) .gs-origin { color: #2563eb !important; }
+html:not([data-theme="dark"]) .gs-code { color: #1d4ed8 !important; }
+html:not([data-theme="dark"]) .gs-name { color: #0f1e2e !important; }
+html:not([data-theme="dark"]) .gs-meta,
+html:not([data-theme="dark"]) .gs-empty,
+html:not([data-theme="dark"]) .app-user { color: #64748b !important; }
+html:not([data-theme="dark"]) .app-role-note {
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #b45309 !important;
+}
+html:not([data-theme="dark"]) .theme-picker label { color: #64748b !important; }
+
+/* ------------------------------------------------------------------ */
+/* 5. Cards, painéis e KPIs                                             */
+/* ------------------------------------------------------------------ */
+html:not([data-theme="dark"]) body.app-standard .panel,
+html:not([data-theme="dark"]) body.app-standard .card,
+html:not([data-theme="dark"]) body.app-standard main .panel,
+html:not([data-theme="dark"]) body.app-standard main .card,
+html:not([data-theme="dark"]) body.app-standard main .box,
+html:not([data-theme="dark"]) body.app-standard main .summary-card,
+html:not([data-theme="dark"]) body.app-standard main .stat-box,
+html:not([data-theme="dark"]) body.app-standard main .kpi,
+html:not([data-theme="dark"]) body.app-standard main .tile,
+html:not([data-theme="dark"]) body.app-standard main .hero-card,
+html:not([data-theme="dark"]) body.app-standard main .shortcut-card,
+html:not([data-theme="dark"]) body.app-standard main .ctx,
+html:not([data-theme="dark"]) body.app-standard main .side-card,
+html:not([data-theme="dark"]) body.app-standard main .assist-card,
+html:not([data-theme="dark"]) body.app-standard main .checklist-card,
+html:not([data-theme="dark"]) body.app-standard main .alert,
+html:not([data-theme="dark"]) body.app-standard main .mov,
+html:not([data-theme="dark"]) body.app-standard main .tipo,
+html:not([data-theme="dark"]) body.app-standard main .exp-item,
+html:not([data-theme="dark"]) body.app-standard main .health-item,
+html:not([data-theme="dark"]) body.app-standard main .flow-step,
+html:not([data-theme="dark"]) body.app-standard main .expedition-hero,
+html:not([data-theme="dark"]) body.app-standard main .cd-dashboard-panel,
+html:not([data-theme="dark"]) body.app-standard main .tipo-grafico-card,
+html:not([data-theme="dark"]) body.app-standard main .exec-card,
+html:not([data-theme="dark"]) body.app-standard main .status,
+html:not([data-theme="dark"]) body.app-standard main .msg,
+html:not([data-theme="dark"]) body.app-standard main .app {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e5eaf1 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(15, 30, 46, .04), 0 8px 24px rgba(15, 30, 46, .05) !important;
+  color: #0f1e2e !important;
+}
+/* Sem a linha de brilho no topo dos cards */
+html:not([data-theme="dark"]) body.app-standard .panel::before,
+html:not([data-theme="dark"]) body.app-standard .card::before { display: none !important; }
+html:not([data-theme="dark"]) body.app-standard main .panel:hover,
+html:not([data-theme="dark"]) body.app-standard main .card:hover,
+html:not([data-theme="dark"]) body.app-standard main .kpi:hover,
+html:not([data-theme="dark"]) body.app-standard main .shortcut-card:hover {
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 1px 2px rgba(15, 30, 46, .05), 0 12px 28px rgba(15, 30, 46, .08) !important;
+}
+html:not([data-theme="dark"]) body.app-standard main .kpi strong,
+html:not([data-theme="dark"]) body.app-standard main .panel h2,
+html:not([data-theme="dark"]) body.app-standard main .panel h3,
+html:not([data-theme="dark"]) body.app-standard main .shortcut-card h3 { color: #0f1e2e !important; }
+html:not([data-theme="dark"]) body.app-standard main .kpi span,
+html:not([data-theme="dark"]) body.app-standard main .kpi-meta,
+html:not([data-theme="dark"]) body.app-standard main .shortcut-card p,
+html:not([data-theme="dark"]) body.app-standard main .panel-sub { color: #64748b !important; }
+html:not([data-theme="dark"]) body.app-standard main .kpi.accent strong,
+html:not([data-theme="dark"]) body.app-standard main .section-accent,
+html:not([data-theme="dark"]) body.app-standard main .shortcut-link,
+html:not([data-theme="dark"]) body.app-standard main .hero-eyebrow { color: #2563eb !important; }
+html:not([data-theme="dark"]) body.app-standard main .kpi.ok strong { color: #15803d !important; }
+html:not([data-theme="dark"]) body.app-standard main .kpi.warn strong { color: #b45309 !important; }
+html:not([data-theme="dark"]) body.app-standard main .kpi.danger strong { color: #dc2626 !important; }
+html:not([data-theme="dark"]) body.app-standard main .shortcut-icon,
+html:not([data-theme="dark"]) body.app-standard main .kpi-icon {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #dbeafe !important;
+}
+/* Hero do dashboard: antes era um bloco escuro de propósito; agora é
+   um card claro como os demais, para o visual ficar uniforme. */
+html:not([data-theme="dark"]) body.app-standard .page-dashboard .dash-hero .hero-card,
+html:not([data-theme="dark"]) body.app-standard main .enterprise-hero,
+html:not([data-theme="dark"]) body.app-standard main .branch-hero,
+html:not([data-theme="dark"]) body.app-standard main .ops-hero {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: #e5eaf1 !important;
+  box-shadow: 0 1px 2px rgba(15, 30, 46, .04), 0 8px 24px rgba(15, 30, 46, .05) !important;
+}
+html:not([data-theme="dark"]) body.app-standard .page-dashboard .hero-card .hero-title,
+html:not([data-theme="dark"]) body.app-standard .page-dashboard .hero-card .hero-metric strong,
+html:not([data-theme="dark"]) body.app-standard .page-dashboard .hero-card .hero-badge strong { color: #0f1e2e !important; }
+html:not([data-theme="dark"]) body.app-standard .page-dashboard .hero-card .hero-sub,
+html:not([data-theme="dark"]) body.app-standard .page-dashboard .hero-card .hero-metric span,
+html:not([data-theme="dark"]) body.app-standard .page-dashboard .hero-card .hero-metric small { color: #64748b !important; }
+html:not([data-theme="dark"]) body.app-standard .page-dashboard .hero-card .hero-eyebrow { color: #2563eb !important; }
+html:not([data-theme="dark"]) body.app-standard .page-dashboard .hero-card .hero-metric {
+  background: #f8fafc !important;
+  border: 1px solid #e5eaf1 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) body.app-standard .page-dashboard .hero-card .hero-badge {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+}
+/* Blocos de capacidade / fluxo da página de estoque (cores fixas no HTML) */
+html:not([data-theme="dark"]) body.app-standard main .capacidade-abertura,
+html:not([data-theme="dark"]) body.app-standard main .capacidade-card,
+html:not([data-theme="dark"]) body.app-standard main .capacidade-proxima,
+html:not([data-theme="dark"]) body.app-standard main .capacidade-sem-kit {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: #e5eaf1 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) body.app-standard main .capacidade-card small { color: #64748b !important; }
+html:not([data-theme="dark"]) body.app-standard main .capacidade-progress {
+  background: #e2e8f0 !important;
+  border-color: #e2e8f0 !important;
+}
+html:not([data-theme="dark"]) body.app-standard main .capacidade-progress span {
+  background: #2563eb !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) body.app-standard main .capacidade-progress.alerta span { background: #d97706 !important; }
+html:not([data-theme="dark"]) body.app-standard main .capacidade-progress.critico span { background: #dc2626 !important; }
+html:not([data-theme="dark"]) body.app-standard main .capacidade-numero { color: #2563eb !important; }
+html:not([data-theme="dark"]) body.app-standard main .capacidade-icon {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Botões — sólidos, sem gradiente                                   */
+/* ------------------------------------------------------------------ */
+html:not([data-theme="dark"]) body.app-standard .ui-btn,
+html:not([data-theme="dark"]) body.app-standard button:not(.app-mobile-toggle):not(.hotspot),
+html:not([data-theme="dark"]) body.app-standard a.btn,
+html:not([data-theme="dark"]) body.app-standard .btn-primary,
+html:not([data-theme="dark"]) body.app-standard .btn-ghost,
+html:not([data-theme="dark"]) body.app-standard .btn-copy,
+html:not([data-theme="dark"]) body.app-standard button.primary,
+html:not([data-theme="dark"]) body.app-standard button.ghost {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #dbe2ea !important;
+  border-radius: 10px !important;
+  color: #0f1e2e !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+  transform: none !important;
+}
+html:not([data-theme="dark"]) body.app-standard .ui-btn:hover,
+html:not([data-theme="dark"]) body.app-standard button:hover:not(:disabled),
+html:not([data-theme="dark"]) body.app-standard a.btn:hover {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html:not([data-theme="dark"]) body.app-standard .ui-btn.ui-btn-primary,
+html:not([data-theme="dark"]) body.app-standard .btn-primary,
+html:not([data-theme="dark"]) body.app-standard button.primary,
+html:not([data-theme="dark"]) body.app-standard .head-actions a.primary {
+  background: #2563eb !important;
+  background-image: none !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, .20) !important;
+}
+html:not([data-theme="dark"]) body.app-standard .ui-btn.ui-btn-primary:hover,
+html:not([data-theme="dark"]) body.app-standard .btn-primary:hover,
+html:not([data-theme="dark"]) body.app-standard button.primary:hover {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+}
+html:not([data-theme="dark"]) body.app-standard .ui-btn.ui-btn-secondary,
+html:not([data-theme="dark"]) body.app-standard .ui-btn.ui-btn-link,
+html:not([data-theme="dark"]) body.app-standard .btn-ghost,
+html:not([data-theme="dark"]) body.app-standard button.ghost {
+  background: #ffffff !important;
+  color: #1d4ed8 !important;
+  border-color: #dbe2ea !important;
+}
+html:not([data-theme="dark"]) body.app-standard .ui-btn.ui-btn-excel {
+  background: #f0fdf4 !important;
+  color: #15803d !important;
+  border-color: #bbf7d0 !important;
+}
+html:not([data-theme="dark"]) body.app-standard .ui-btn.ui-btn-pdf,
+html:not([data-theme="dark"]) body.app-standard .ui-btn.ui-btn-danger,
+html:not([data-theme="dark"]) body.app-standard button.danger-fill {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border-color: #fecaca !important;
+}
+html:not([data-theme="dark"]) body.app-standard .ui-btn.ui-btn-import {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Formulários                                                        */
+/* ------------------------------------------------------------------ */
+html:not([data-theme="dark"]) body.app-standard input:not([type="checkbox"]):not([type="radio"]),
+html:not([data-theme="dark"]) body.app-standard select,
+html:not([data-theme="dark"]) body.app-standard textarea,
+html:not([data-theme="dark"]) body.app-standard main input:not([type="checkbox"]):not([type="radio"]),
+html:not([data-theme="dark"]) body.app-standard main select,
+html:not([data-theme="dark"]) body.app-standard main textarea {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #dbe2ea !important;
+  border-radius: 10px !important;
+  color: #0f1e2e !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) body.app-standard input::placeholder,
+html:not([data-theme="dark"]) body.app-standard textarea::placeholder { color: #94a3b8 !important; }
+html:not([data-theme="dark"]) body.app-standard input:focus,
+html:not([data-theme="dark"]) body.app-standard select:focus,
+html:not([data-theme="dark"]) body.app-standard textarea:focus {
+  background: #ffffff !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12) !important;
+  outline: none !important;
+}
+html:not([data-theme="dark"]) body.app-standard label { color: #334155 !important; }
+html:not([data-theme="dark"]) body.app-standard .field span,
+html:not([data-theme="dark"]) body.app-standard .selection-count,
+html:not([data-theme="dark"]) body.app-standard .contador,
+html:not([data-theme="dark"]) body.app-standard .table-count,
+html:not([data-theme="dark"]) body.app-standard .app-action-note,
+html:not([data-theme="dark"]) body.app-standard .empty { color: #64748b !important; }
+
+/* ------------------------------------------------------------------ */
+/* 8. Tabelas                                                            */
+/* ------------------------------------------------------------------ */
+html:not([data-theme="dark"]) body.app-standard .table-wrap,
+html:not([data-theme="dark"]) body.app-standard .tabela-scroll {
+  background: #ffffff !important;
+  border: 1px solid #e5eaf1 !important;
+  border-radius: 14px !important;
+}
+html:not([data-theme="dark"]) body.app-standard thead,
+html:not([data-theme="dark"]) body.app-standard thead th {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+html:not([data-theme="dark"]) body.app-standard tbody tr { background: #ffffff !important; }
+html:not([data-theme="dark"]) body.app-standard tbody tr:nth-child(even) { background: #f8fafc !important; }
+html:not([data-theme="dark"]) body.app-standard tbody tr:hover { background: #eff6ff !important; }
+html:not([data-theme="dark"]) body.app-standard td {
+  border-bottom-color: #eef2f7 !important;
+  color: #334155 !important;
+}
+html:not([data-theme="dark"]) body.app-standard .pill {
+  background: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+html:not([data-theme="dark"]) body.app-standard .pill.ok {
+  background: #dcfce7 !important;
+  border-color: #bbf7d0 !important;
+  color: #15803d !important;
+}
+html:not([data-theme="dark"]) body.app-standard .pill.warn {
+  background: #fef3c7 !important;
+  border-color: #fde68a !important;
+  color: #b45309 !important;
+}
+html:not([data-theme="dark"]) body.app-standard .pill.danger,
+html:not([data-theme="dark"]) body.app-standard .pill.erro {
+  background: #fee2e2 !important;
+  border-color: #fecaca !important;
+  color: #dc2626 !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* 9. Alertas, toasts, modais, abas e rodapé                           */
+/* ------------------------------------------------------------------ */
+html:not([data-theme="dark"]) body.app-standard .app-toast {
+  background: #ffffff !important;
+  border-color: #e5eaf1 !important;
+  border-left-color: #2563eb !important;
+  color: #0f1e2e !important;
+  box-shadow: 0 12px 32px rgba(15, 30, 46, .12) !important;
+}
+html:not([data-theme="dark"]) body.app-standard .app-toast.ok { border-left-color: #15803d !important; }
+html:not([data-theme="dark"]) body.app-standard .app-toast.erro { border-left-color: #dc2626 !important; }
+html:not([data-theme="dark"]) body.app-standard dialog {
+  background: #ffffff !important;
+  border: 1px solid #e5eaf1 !important;
+  border-radius: 16px !important;
+  color: #0f1e2e !important;
+  box-shadow: 0 24px 64px rgba(15, 30, 46, .18) !important;
+}
+html:not([data-theme="dark"]) body.app-standard .app-action-strip {
+  background: transparent !important;
+  border-bottom: 1px solid #e5eaf1 !important;
+}
+html:not([data-theme="dark"]) body.app-standard footer { color: #64748b !important; }
+html:not([data-theme="dark"]) body.app-standard .flow-step {
+  background: #ffffff !important;
+  border-color: #e5eaf1 !important;
+  color: #64748b !important;
+}
+html:not([data-theme="dark"]) body.app-standard .flow-step.active {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+html:not([data-theme="dark"]) body.app-standard .flow-step.active b {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+html:not([data-theme="dark"]) body.app-standard .flow-step.done {
+  background: #f0fdf4 !important;
+  border-color: #bbf7d0 !important;
+  color: #15803d !important;
+}
+html:not([data-theme="dark"]) body.app-standard .flow-step.done b {
+  background: #dcfce7 !important;
+  border-color: #bbf7d0 !important;
+  color: #15803d !important;
+}
+html:not([data-theme="dark"]) body.app-standard #sync-bar {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+}
+html:not([data-theme="dark"]) body.app-standard .msg.ok {
+  background: #f0fdf4 !important;
+  border-color: #bbf7d0 !important;
+  color: #15803d !important;
+}
+html:not([data-theme="dark"]) body.app-standard .msg.erro {
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+  color: #dc2626 !important;
+}
+html:not([data-theme="dark"]) body.app-standard .badge.on {
+  background: #dcfce7 !important;
+  border-color: #bbf7d0 !important;
+  color: #15803d !important;
+}
+html:not([data-theme="dark"]) body.app-standard .badge.off {
+  background: #fef3c7 !important;
+  border-color: #fde68a !important;
+  color: #b45309 !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* 10. Login / MFA / telas de autenticação                              */
+/*     (body sem .app-standard; o CSS de auth-scene continua carregado,  */
+/*      mas a cena escura é clareada aqui — sem reescrever login.html)  */
+/*     APROVADO 2026-12-06: animação do login NÃO é alterada — aurora, */
+/*     grade e partículas continuam como no original.                   */
+/* ------------------------------------------------------------------ */
+html:not([data-theme="dark"]) body:not(.app-standard) {
+  background: #f6f8fb !important;
+  background-image: none !important;
+  color: #0f1e2e !important;
+}
+/* Animação do login preservada por pedido do Alexandre (2026-12-06):
+   .aurora, .grid e #particles NÃO são ocultados nem alterados aqui. */
+html:not([data-theme="dark"]) body:not(.app-standard) .card {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e5eaf1 !important;
+  box-shadow: 0 1px 2px rgba(15, 30, 46, .04), 0 16px 40px rgba(15, 30, 46, .08) !important;
+  color: #0f1e2e !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .card::before { display: none !important; }
+html:not([data-theme="dark"]) body:not(.app-standard) .visual {
+  background: linear-gradient(160deg, #dbeafe 0%, #eff6ff 55%, #f6f8fb 100%) !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .scene::after { background: none !important; }
+html:not([data-theme="dark"]) body:not(.app-standard) .building {
+  background: linear-gradient(180deg, #ffffff, #e2e8f0) !important;
+  border-color: #cbd5e1 !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .building::after { background: none !important; }
+html:not([data-theme="dark"]) body:not(.app-standard) .roof {
+  background: linear-gradient(180deg, #93c5fd, #60a5fa) !important;
+  border-color: #93c5fd !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .floor { opacity: .35 !important; }
+html:not([data-theme="dark"]) body:not(.app-standard) .scene-auth-badge {
+  background: rgba(255, 255, 255, .92) !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, .12) !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .login input,
+html:not([data-theme="dark"]) body:not(.app-standard) .login select,
+html:not([data-theme="dark"]) body:not(.app-standard) input,
+html:not([data-theme="dark"]) body:not(.app-standard) select,
+html:not([data-theme="dark"]) body:not(.app-standard) textarea {
+  background: #ffffff !important;
+  border-color: #dbe2ea !important;
+  color: #0f1e2e !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) input:focus,
+html:not([data-theme="dark"]) body:not(.app-standard) select:focus,
+html:not([data-theme="dark"]) body:not(.app-standard) textarea:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12) !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) input::placeholder { color: #94a3b8 !important; }
+html:not([data-theme="dark"]) body:not(.app-standard) button[type="submit"],
+html:not([data-theme="dark"]) body:not(.app-standard) .login button[type="submit"] {
+  background: #2563eb !important;
+  background-image: none !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, .20) !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) h1,
+html:not([data-theme="dark"]) body:not(.app-standard) h2,
+html:not([data-theme="dark"]) body:not(.app-standard) label { color: #0f1e2e !important; }
+html:not([data-theme="dark"]) body:not(.app-standard) p,
+html:not([data-theme="dark"]) body:not(.app-standard) small,
+html:not([data-theme="dark"]) body:not(.app-standard) .login-clock { color: #64748b !important; }
+
+/* ------------------------------------------------------------------ */
+/* 11. Responsivo — nada muda de estrutura, só respira um pouco mais    */
+/* ------------------------------------------------------------------ */
+@media (max-width: 850px) {
+  html:not([data-theme="dark"]) .app-menu { box-shadow: 0 8px 22px rgba(15, 30, 46, .08) !important; }
+}
