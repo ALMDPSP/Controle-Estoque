@@ -1,13 +1,13 @@
 <script>
 (function(){
   const KEY='controle-estoque-theme';
-  const saved=localStorage.getItem(KEY)||'auto';
+  const saved=localStorage.getItem(KEY)||'light';
   const resolved=saved==='auto'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):saved;
   document.documentElement.dataset.theme=resolved;
   document.documentElement.dataset.themeMode=saved;
 })();
 </script>
-<meta name="theme-color" content="#06101b">
+<meta name="theme-color" content="#f6f8fb">
 <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}?v=4">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32.png') }}?v=4">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='app-icon-192.png') }}?v=4">
@@ -416,3 +416,4 @@ body.app-standard .table-count{font-size:10px!important;color:var(--muted,#8b96a
 })();
 </script>
 <link rel="stylesheet" href="{{ url_for('static', filename='ui-premium-v1.5.3.css') }}?v=1.5.3">
+<link rel="stylesheet" href="{{ url_for('static', filename='ui-clean-light-v1.css') }}?v=1.0">

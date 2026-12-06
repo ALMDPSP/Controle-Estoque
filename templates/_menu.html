@@ -80,9 +80,9 @@ body{overflow-x:hidden}header{padding-left:16px!important;padding-right:16px!imp
     document.documentElement.dataset.themeMode=permitido;
     if(themeSelect) themeSelect.value=permitido;
     const meta=document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute('content',resolvido==='light'?'#eef5fb':'#07111d');
+    if(meta) meta.setAttribute('content',resolvido==='light'?'#f6f8fb':'#07111d');
   }
-  aplicarTema(localStorage.getItem(THEME_KEY)||'auto');
+  aplicarTema(localStorage.getItem(THEME_KEY)||'light');
   themeSelect?.addEventListener('change',()=>{localStorage.setItem(THEME_KEY,themeSelect.value);aplicarTema(themeSelect.value);window.appToast?.(`Tema ${themeSelect.options[themeSelect.selectedIndex].text.replace(/^[^A-Za-zÀ-ÿ]+/,'').trim()} selecionado.`,'ok');});
   const onSystemChange=()=>{if((localStorage.getItem(THEME_KEY)||'auto')==='auto')aplicarTema('auto');};
   if(media.addEventListener)media.addEventListener('change',onSystemChange);else media.addListener?.(onSystemChange);
