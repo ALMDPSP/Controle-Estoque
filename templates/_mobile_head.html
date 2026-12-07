@@ -1,7 +1,7 @@
 <script>
 (function(){
   const KEY='controle-estoque-theme';
-  const saved=localStorage.getItem(KEY)||'light';
+  const saved=localStorage.getItem(KEY)||'dark';
   const resolved=saved==='auto'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):saved;
   document.documentElement.dataset.theme=resolved;
   document.documentElement.dataset.themeMode=saved;

@@ -82,7 +82,7 @@ body{overflow-x:hidden}header{padding-left:16px!important;padding-right:16px!imp
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta) meta.setAttribute('content',resolvido==='light'?'#f6f8fb':'#07111d');
   }
-  aplicarTema(localStorage.getItem(THEME_KEY)||'light');
+  aplicarTema(localStorage.getItem(THEME_KEY)||'dark');
   themeSelect?.addEventListener('change',()=>{localStorage.setItem(THEME_KEY,themeSelect.value);aplicarTema(themeSelect.value);window.appToast?.(`Tema ${themeSelect.options[themeSelect.selectedIndex].text.replace(/^[^A-Za-zÀ-ÿ]+/,'').trim()} selecionado.`,'ok');});
   const onSystemChange=()=>{if((localStorage.getItem(THEME_KEY)||'auto')==='auto')aplicarTema('auto');};
   if(media.addEventListener)media.addEventListener('change',onSystemChange);else media.addListener?.(onSystemChange);
