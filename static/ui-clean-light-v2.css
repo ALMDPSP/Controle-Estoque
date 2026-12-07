@@ -1,0 +1,293 @@
+/* ==========================================================================
+   ui-clean-light-v2.css — refinamento global do tema claro (v2.0)
+   Pedido do usuário: remover o excesso de azul nos módulos e unificar
+   todas as abas no mesmo padrão claro, mantendo o menu azul selecionado
+   e preservando a animação do login.
+   ========================================================================== */
+
+html:not([data-theme="dark"]) {
+  --bg: #f4f6f8 !important;
+  --panel: #ffffff !important;
+  --panel2: #f8fafc !important;
+  --panel-2: #f8fafc !important;
+  --line: #e2e8f0 !important;
+  --text: #102033 !important;
+  --muted: #66758a !important;
+  --accent: #2563eb !important;
+  --accent2: #1d4ed8 !important;
+  --accent-2: #1d4ed8 !important;
+  --ok: #15803d !important;
+  --danger: #dc2626 !important;
+  --soft-bg: #eef2f7 !important;
+}
+
+html:not([data-theme="dark"]) body.app-standard,
+html:not([data-theme="dark"]) body.app-standard main,
+html:not([data-theme="dark"]) body.app-standard header,
+html:not([data-theme="dark"]) body.app-standard footer {
+  background: #f4f6f8 !important;
+  color: #102033 !important;
+}
+
+/* Cabeçalhos e números superiores */
+html:not([data-theme="dark"]) body.app-standard .stats .stat-box,
+html:not([data-theme="dark"]) body.app-standard .hero-mini,
+html:not([data-theme="dark"]) body.app-standard .hero-metric,
+html:not([data-theme="dark"]) body.app-standard .branch-mini,
+html:not([data-theme="dark"]) body.app-standard .cd-kpi,
+html:not([data-theme="dark"]) body.app-standard .mini-stat,
+html:not([data-theme="dark"]) body.app-standard .metric-card {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #102033 !important;
+  box-shadow: 0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06) !important;
+}
+html:not([data-theme="dark"]) body.app-standard .stats .stat-box .lbl,
+html:not([data-theme="dark"]) body.app-standard .stats .stat-box small,
+html:not([data-theme="dark"]) body.app-standard .hero-mini span,
+html:not([data-theme="dark"]) body.app-standard .hero-mini small,
+html:not([data-theme="dark"]) body.app-standard .hero-metric span,
+html:not([data-theme="dark"]) body.app-standard .hero-metric small,
+html:not([data-theme="dark"]) body.app-standard .branch-mini span,
+html:not([data-theme="dark"]) body.app-standard .branch-mini small {
+  color: #66758a !important;
+}
+html:not([data-theme="dark"]) body.app-standard .stats .stat-box .num,
+html:not([data-theme="dark"]) body.app-standard .hero-mini strong,
+html:not([data-theme="dark"]) body.app-standard .hero-metric strong,
+html:not([data-theme="dark"]) body.app-standard .branch-mini strong {
+  color: #102033 !important;
+}
+
+/* Heroes, cards, painéis e caixas de conteúdo */
+html:not([data-theme="dark"]) body.app-standard :is(
+  .enterprise-hero,.branch-hero,.ops-hero,.hero-card,.shortcut-card,.shortcut-grid .shortcut-card,
+  .panel,.card,.kpi,.op-panel,.op-card,.op-detail,.tipo,.mov,.alert,.exp-item,.health-item,
+  .exec-card,.horizon,.capacidade-abertura,.capacidade-card,.capacidade-proxima,.capacidade-sem-kit,
+  .tipo-grafico-card,.resumo-card,.summary-card,.side-card,.checklist-card,.assist-card,
+  .cd-dashboard-panel,.chart-exp-wrap,.chart-wrap,.proximas-card,.agenda-card,.scenario-card,
+  .sim-card,.meta-card,.reserva-card,.grid-card,.status-card,.box,.tile,.ctx,.app,
+  .risk-card,.insight-card,.critical-card,.ops-card,.data-card,.feature-card,.module-card,
+  .surface-card,.shell-card,.flow-step,.expedition-hero,.expedition-card,.exped-card
+) {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #102033 !important;
+  box-shadow: 0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.05) !important;
+}
+
+html:not([data-theme="dark"]) body.app-standard :is(.panel,.card,.hero-card,.enterprise-hero,.branch-hero,.ops-hero)::before,
+html:not([data-theme="dark"]) body.app-standard :is(.panel,.card,.hero-card,.enterprise-hero,.branch-hero,.ops-hero)::after {
+  background: none !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme="dark"]) body.app-standard :is(.hero-chip,.hero-badge,.hero-eyebrow,.section-accent,.shortcut-link,.access-badge,.branch-badge,.hero-status .hero-badge) {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) body.app-standard .section-accent .dot { background: #2563eb !important; }
+
+/* Cartões operacionais do estoque e indicadores */
+html:not([data-theme="dark"]) body.app-standard :is(.op-card,.op-detail,.critical-row,.inv-summary div,.cd-health-grid > *, .movement-legend span) {
+  background: #ffffff !important;
+  color: #102033 !important;
+  border-color: #e2e8f0 !important;
+}
+html:not([data-theme="dark"]) body.app-standard .critical-row { border-bottom-color: #edf2f7 !important; }
+html:not([data-theme="dark"]) body.app-standard .op-card span,
+html:not([data-theme="dark"]) body.app-standard .op-card small,
+html:not([data-theme="dark"]) body.app-standard .op-detail h3,
+html:not([data-theme="dark"]) body.app-standard .movement-legend,
+html:not([data-theme="dark"]) body.app-standard .inv-summary span {
+  color: #66758a !important;
+}
+html:not([data-theme="dark"]) body.app-standard .op-card strong,
+html:not([data-theme="dark"]) body.app-standard .critical-row b,
+html:not([data-theme="dark"]) body.app-standard .inv-summary strong {
+  color: #102033 !important;
+}
+html:not([data-theme="dark"]) body.app-standard .op-card:hover {
+  transform: none !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Gráficos e caixas de simulação */
+html:not([data-theme="dark"]) body.app-standard :is(.tipo-grafico-card,.chart-exp-wrap,.chart-wrap,.capacidade-wrap,.meta-lojas-wrap,.grafico-wrap,.grafico-card,.chart-card,.capacidade-bloco,.simulador-card,.simulacao-card,.estoque-tipo-card,.grafico-box) {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+html:not([data-theme="dark"]) body.app-standard canvas { background: transparent !important; }
+html:not([data-theme="dark"]) body.app-standard .capacidade-progress { background: #e5e7eb !important; }
+html:not([data-theme="dark"]) body.app-standard .capacidade-progress span { background: #2563eb !important; }
+html:not([data-theme="dark"]) body.app-standard .capacidade-progress.alerta span { background: #f59e0b !important; }
+html:not([data-theme="dark"]) body.app-standard .capacidade-progress.critico span { background: #dc2626 !important; }
+
+/* Tabelas mais limpas */
+html:not([data-theme="dark"]) body.app-standard .table-wrap,
+html:not([data-theme="dark"]) body.app-standard .tabela-scroll,
+html:not([data-theme="dark"]) body.app-standard table {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #102033 !important;
+}
+html:not([data-theme="dark"]) body.app-standard thead,
+html:not([data-theme="dark"]) body.app-standard thead th {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+}
+html:not([data-theme="dark"]) body.app-standard tbody tr,
+html:not([data-theme="dark"]) body.app-standard tbody td {
+  background: #ffffff !important;
+  color: #334155 !important;
+}
+html:not([data-theme="dark"]) body.app-standard tbody tr:nth-child(even),
+html:not([data-theme="dark"]) body.app-standard tbody tr:nth-child(even) td {
+  background: #f8fafc !important;
+}
+html:not([data-theme="dark"]) body.app-standard tbody tr:hover,
+html:not([data-theme="dark"]) body.app-standard tbody tr:hover td {
+  background: #eff6ff !important;
+}
+html:not([data-theme="dark"]) body.app-standard #tabela-itens th:nth-child(1),
+html:not([data-theme="dark"]) body.app-standard #tabela-itens td:nth-child(1),
+html:not([data-theme="dark"]) body.app-standard #tabela-itens th:nth-child(2),
+html:not([data-theme="dark"]) body.app-standard #tabela-itens td:nth-child(2),
+html:not([data-theme="dark"]) body.app-standard #tabela-imobilizados th:nth-child(1),
+html:not([data-theme="dark"]) body.app-standard #tabela-imobilizados td:nth-child(1),
+html:not([data-theme="dark"]) body.app-standard #tabela-imobilizados th:nth-child(2),
+html:not([data-theme="dark"]) body.app-standard #tabela-imobilizados td:nth-child(2) {
+  background: inherit !important;
+}
+html:not([data-theme="dark"]) body.app-standard .pill { background: #f1f5f9 !important; color:#475569 !important; border-color:#e2e8f0 !important; }
+html:not([data-theme="dark"]) body.app-standard .pill.ok { background:#dcfce7 !important; color:#15803d !important; border-color:#bbf7d0 !important; }
+html:not([data-theme="dark"]) body.app-standard .pill.warn { background:#fef3c7 !important; color:#b45309 !important; border-color:#fde68a !important; }
+html:not([data-theme="dark"]) body.app-standard .pill.danger,
+html:not([data-theme="dark"]) body.app-standard .pill.erro { background:#fee2e2 !important; color:#dc2626 !important; border-color:#fecaca !important; }
+
+/* Menu continua claro com seleção azul */
+html:not([data-theme="dark"]) .app-menu,
+html:not([data-theme="dark"]) .app-sidebar-brand {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+html:not([data-theme="dark"]) .app-menu a { color: #475569 !important; background:#ffffff !important; border-color:#eef2f7 !important; }
+html:not([data-theme="dark"]) .app-menu a:hover { background:#f8fafc !important; border-color:#dbe2ea !important; color:#102033 !important; }
+html:not([data-theme="dark"]) .app-menu a.ativo { background:#2563eb !important; color:#ffffff !important; border-color:#2563eb !important; }
+html:not([data-theme="dark"]) .app-menu a .nav-ico { background:#eff6ff !important; color:#2563eb !important; border-color:#dbeafe !important; }
+html:not([data-theme="dark"]) .app-menu a.ativo .nav-ico { background:rgba(255,255,255,.18) !important; color:#ffffff !important; border-color:rgba(255,255,255,.28) !important; }
+
+/* Área de login / MFA: visual mais elegante, mantendo animações */
+html:not([data-theme="dark"]) body:not(.app-standard) {
+  background:
+    radial-gradient(circle at top left, rgba(191,219,254,.35), transparent 30%),
+    linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%) !important;
+  color: #102033 !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .wrapper { padding: 28px !important; }
+html:not([data-theme="dark"]) body:not(.app-standard) .card {
+  background: rgba(255,255,255,.88) !important;
+  border: 1px solid rgba(226,232,240,.95) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 20px 60px rgba(15,23,42,.12) !important;
+  backdrop-filter: blur(10px) !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .visual {
+  background: linear-gradient(160deg, #ecf5ff 0%, #f8fbff 48%, #eef2f7 100%) !important;
+  border-right: 1px solid #e2e8f0 !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .login {
+  background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(248,250,252,.94)) !important;
+  color: #102033 !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .brand,
+html:not([data-theme="dark"]) body:not(.app-standard) .access-badge,
+html:not([data-theme="dark"]) body:not(.app-standard) .security-chip,
+html:not([data-theme="dark"]) body:not(.app-standard) .secure-note,
+html:not([data-theme="dark"]) body:not(.app-standard) .field .input-wrap {
+  background: rgba(255,255,255,.92) !important;
+  border-color: #dbe2ea !important;
+  color: #102033 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .brand-name,
+html:not([data-theme="dark"]) body:not(.app-standard) .brand-name span,
+html:not([data-theme="dark"]) body:not(.app-standard) .subtitle,
+html:not([data-theme="dark"]) body:not(.app-standard) .credit,
+html:not([data-theme="dark"]) body:not(.app-standard) .login-clock,
+html:not([data-theme="dark"]) body:not(.app-standard) .security-chip,
+html:not([data-theme="dark"]) body:not(.app-standard) .enter-hint,
+html:not([data-theme="dark"]) body:not(.app-standard) .remember-user span,
+html:not([data-theme="dark"]) body:not(.app-standard) .secure-note span,
+html:not([data-theme="dark"]) body:not(.app-standard) .system-name,
+html:not([data-theme="dark"]) body:not(.app-standard) .live {
+  color: #66758a !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) h1,
+html:not([data-theme="dark"]) body:not(.app-standard) h2,
+html:not([data-theme="dark"]) body:not(.app-standard) .brand-name,
+html:not([data-theme="dark"]) body:not(.app-standard) label,
+html:not([data-theme="dark"]) body:not(.app-standard) .login-section-kicker {
+  color: #102033 !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .access-badge,
+html:not([data-theme="dark"]) body:not(.app-standard) .scene-auth-badge,
+html:not([data-theme="dark"]) body:not(.app-standard) .security-chip b,
+html:not([data-theme="dark"]) body:not(.app-standard) .login-section-kicker {
+  color: #1d4ed8 !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .security-chip { border-radius: 14px !important; }
+html:not([data-theme="dark"]) body:not(.app-standard) input,
+html:not([data-theme="dark"]) body:not(.app-standard) select,
+html:not([data-theme="dark"]) body:not(.app-standard) textarea {
+  background: transparent !important;
+  color: #102033 !important;
+  border-color: transparent !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .input-wrap {
+  border-radius: 16px !important;
+  padding-inline: 14px !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .input-wrap svg { color: #64748b !important; }
+html:not([data-theme="dark"]) body:not(.app-standard) .input-wrap:focus-within {
+  border-color: #93c5fd !important;
+  box-shadow: 0 0 0 4px rgba(37,99,235,.12) !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) button[type="submit"],
+html:not([data-theme="dark"]) body:not(.app-standard) .password-toggle {
+  border-radius: 14px !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) button[type="submit"] {
+  background: linear-gradient(180deg, #3b82f6, #2563eb) !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 24px rgba(37,99,235,.20) !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .password-toggle {
+  background: #f8fafc !important;
+  border: 1px solid #dbe2ea !important;
+  color: #475569 !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .erro {
+  background: #fef2f2 !important;
+  border: 1px solid #fecaca !important;
+  color: #b91c1c !important;
+}
+html:not([data-theme="dark"]) body:not(.app-standard) .secure-note svg,
+html:not([data-theme="dark"]) body:not(.app-standard) .logo svg {
+  filter: none !important;
+}
+
+@media (max-width: 980px) {
+  html:not([data-theme="dark"]) body:not(.app-standard) .card {
+    border-radius: 22px !important;
+  }
+  html:not([data-theme="dark"]) body:not(.app-standard) .visual {
+    border-right: 0 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+}
