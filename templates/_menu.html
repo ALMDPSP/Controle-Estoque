@@ -47,6 +47,26 @@ html:not([data-theme="dark"]) .app-nav-group-links{border-left-color:#dbeafe}
   .app-nav-group-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-left:8px}
 }
 @media(max-width:600px){.app-nav-group-links{grid-template-columns:1fr}}
+
+/* Busca global do menu lateral — correção de largura e legibilidade v10.1 */
+.global-search-wrap{position:relative!important;display:flex!important;align-items:center!important;min-width:0!important;width:100%!important;max-width:100%!important;gap:0!important}
+.global-search{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:46px!important;min-height:46px!important;padding:11px 40px 11px 40px!important;border-radius:12px!important;background:#142335!important;border:1px solid #38516a!important;color:#f1f6fc!important;font-size:12px!important;line-height:22px!important;letter-spacing:0!important;text-overflow:ellipsis;box-shadow:none!important}
+.global-search::placeholder{color:#aebfd0!important;opacity:1!important}
+.global-search:focus{background:#192e46!important;border-color:#70aeef!important;box-shadow:0 0 0 3px rgba(75,153,239,.17)!important}
+.global-search-icon{position:absolute!important;left:12px!important;top:50%!important;transform:translateY(-50%)!important;pointer-events:none;color:#93b9db;display:flex;align-items:center;justify-content:center;z-index:1}
+.global-search-clear{display:none;position:absolute;right:9px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:0;border-radius:7px;background:rgba(148,163,184,.14);color:#cbd5e1;cursor:pointer;align-items:center;justify-content:center;font-size:17px;line-height:1;z-index:2}
+.global-search-wrap.has-value .global-search-clear{display:flex}
+.global-search-clear:hover{background:rgba(148,163,184,.27);color:white}
+.global-search-results{box-sizing:border-box!important;left:0!important;right:auto!important;top:calc(100% + 7px)!important;width:100%!important;min-width:0!important;max-height:min(350px,55vh)!important;background:#142335!important;border:1px solid #38516a!important;box-shadow:0 12px 32px rgba(0,0,0,.35)!important}
+.global-search-results .gs-item{white-space:normal!important;overflow-wrap:anywhere!important}
+html:not([data-theme="dark"]) .global-search{background:#ffffff!important;border-color:#cbd5e1!important;color:#172334!important}
+html:not([data-theme="dark"]) .global-search::placeholder{color:#64748b!important}
+html:not([data-theme="dark"]) .global-search:focus{background:#fff!important;border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.13)!important}
+html:not([data-theme="dark"]) .global-search-icon{color:#537799!important}
+html:not([data-theme="dark"]) .global-search-clear{background:#eef2f7;color:#475569}
+html:not([data-theme="dark"]) .global-search-results{background:#fff!important;border-color:#e2e8f0!important;box-shadow:0 12px 32px rgba(15,23,42,.15)!important}
+@media(min-width:1180px){.app-menu-right .global-search-wrap{grid-template-columns:minmax(0,1fr)!important;display:flex!important}.app-menu-right .global-search{width:100%!important;max-width:100%!important}}
+@media(max-width:850px){.app-menu-right .global-search-wrap{display:flex!important;flex:1 1 100%!important}.global-search-results{position:absolute!important;top:calc(100% + 7px)!important;left:0!important;right:auto!important;width:100%!important;max-height:55vh!important}.global-search{font-size:16px!important}}
 </style>
 <nav class="app-menu" id="app-menu">
   <button type="button" class="app-mobile-toggle" id="app-mobile-toggle" aria-expanded="false" aria-controls="app-menu-links"><span>☰</span><span class="mobile-label">Menu</span></button>
@@ -106,7 +126,9 @@ html:not([data-theme="dark"]) .app-nav-group-links{border-left-color:#dbeafe}
   </div>
   <div class="app-menu-right">
     <div class="global-search-wrap">
-      <input class="global-search" data-global-search placeholder="Pesquisar código, serial, patrimônio, filial..." autocomplete="off">
+      <span class="global-search-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></span>
+      <input class="global-search" type="search" data-global-search aria-label="Pesquisar no sistema" placeholder="Pesquisar no sistema..." autocomplete="off" spellcheck="false">
+      <button type="button" class="global-search-clear" aria-label="Limpar pesquisa" title="Limpar pesquisa">×</button>
       <div class="global-search-results" data-global-results></div>
     </div>
     <span class="app-user">{{ username }} · {{ {'admin':'Administrador','gestor':'Gestor','operador':'Operador','consulta':'Consulta','user':'Operador'}.get(role or 'user','Operador') }}</span>{% if role == 'consulta' %}<span class="app-role-note">somente leitura</span>{% endif %}
@@ -146,6 +168,12 @@ html:not([data-theme="dark"]) .app-nav-group-links{border-left-color:#dbeafe}
   document.querySelectorAll('[data-role-locked]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();const area=link.getAttribute('data-role-locked')||'Esta área';window.appToast(`Acesso bloqueado para o perfil Consulta: ${area}.`, 'erro');}));
   try{const params=new URLSearchParams(window.location.search);if(params.get('acesso_admin')==='1'){window.appToast('Acesso restrito. Esta área é exclusiva do Administrador.','erro');params.delete('acesso_admin');}if(params.get('acesso_negado')==='1'){window.appToast('Acesso bloqueado para o seu perfil.','erro');params.delete('acesso_negado');}const q=params.toString();history.replaceState(null,'',window.location.pathname+(q?'?'+q:'')+window.location.hash);}catch(e){}
   const inp=document.querySelector('[data-global-search]'), box=document.querySelector('[data-global-results]'); if(!inp||!box)return;
+  const searchWrap=inp.closest('.global-search-wrap');
+  const clearBtn=searchWrap?.querySelector('.global-search-clear');
+  const updateClear=()=>searchWrap?.classList.toggle('has-value',!!inp.value);
+  inp.addEventListener('input',updateClear);
+  clearBtn?.addEventListener('click',()=>{inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();});
+  inp.addEventListener('keydown',e=>{if(e.key==='Escape'){box.classList.remove('ativo');inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));}});
   let timer;
   const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   inp.addEventListener('input',()=>{clearTimeout(timer);const q=inp.value.trim();if(!q){box.classList.remove('ativo');box.innerHTML='';return;}timer=setTimeout(async()=>{box.classList.add('ativo');box.innerHTML='<div class="gs-empty">Pesquisando...</div>';try{const r=await fetch('/api/busca-global?q='+encodeURIComponent(q));const arr=await r.json();if(!arr.length){box.innerHTML='<div class="gs-empty">Nenhum resultado encontrado.</div>';return;}box.innerHTML=arr.slice(0,30).map(x=>{const base=x.origem==='Imobilizados'?'/imobilizados':(x.origem==='Cadastro de Produtos'?'/produtos':(x.origem==='Filiais'?('/filiais/'+x.id):'/'));const href=base+'?buscar='+encodeURIComponent(x.codigo||x.descricao||'');return `<a class="gs-item" href="${href}"><div class="gs-top"><span class="gs-origin">${esc(x.origem)}</span><span class="gs-code">${esc(x.codigo||'-')}</span></div><div class="gs-name">${esc(x.descricao||'Sem descrição')}</div><div class="gs-meta">${esc([x.tipo_estoque,x.status,x.localizacao,x.filial_destino?('Filial '+x.filial_destino):'',x.nro_serie?('S/N '+x.nro_serie):'',x.nro_patrimonio?('Pat. '+x.nro_patrimonio):''].filter(Boolean).join(' · '))}</div></a>`}).join('');}catch(e){box.innerHTML='<div class="gs-empty">Erro ao pesquisar.</div>';};},250)});
