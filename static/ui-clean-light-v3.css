@@ -1,0 +1,40 @@
+/* Tema claro global v7: fundos brancos, texto legível, seleção azul somente no menu.
+   Regras não alteram keyframes, scripts ou movimentos da animação logística. */
+html:not([data-theme="dark"]){--bg:#f5f7fa!important;--panel:#fff!important;--panel-2:#fff!important;--panel2:#fff!important;--line:#e2e8f0!important;--text:#172334!important;--muted:#536174!important;--accent:#2563eb!important;color-scheme:light!important}
+html:not([data-theme="dark"]) body.app-standard{background:#f5f7fa!important;color:#172334!important}
+html:not([data-theme="dark"]) body.app-standard :is(.stat-box,.hero-mini,.hero-metric,.enterprise-hero,.hero-card,.shortcut-card,.exec-card,.kpi,.card,.panel,.op-panel,.op-card,.op-detail,.summary-card,.summary-box,.chart-card,.chart-wrap,.chart-exp-wrap,.tipo-grafico-card,.grafico-box,.grafico-card,.capacidade-card,.capacidade-abertura,.capacidade-proxima,.capacidade-sem-kit,.simulador-card,.simulacao-card,.estoque-tipo-card,.horizon,.health-item,.alert,.mov,.tipo,.exp-item,.tile,.branch-mini,.side-card,.assist-card,.cd-dashboard-panel,.resumo-card,.inv-summary>div){background:#fff!important;background-image:none!important;border-color:#e1e6ed!important;color:#172334!important}
+html:not([data-theme="dark"]) body.app-standard main :is(.stat-box,.hero-mini,.hero-metric,.exec-card,.kpi,.card,.panel,.op-panel,.op-card,.op-detail,.tipo,.chart-card,.tipo-grafico-card,.branch-mini,.summary-card,.capacidade-card,.horizon,.alert,.mov,.exp-item) :is(h1,h2,h3,h4,strong,b,.num,.value,.quantity,.desc){color:#172334!important}
+html:not([data-theme="dark"]) body.app-standard main :is(.stat-box,.hero-mini,.hero-metric,.exec-card,.kpi,.card,.panel,.op-panel,.op-card,.op-detail,.chart-card,.tipo-grafico-card,.branch-mini,.summary-card,.capacidade-card,.horizon,.alert,.mov,.exp-item) :is(p,small,span,.subtitle,.label,.meta,.description){color:#536174!important}
+html:not([data-theme="dark"]) body.app-standard main :is(.kpi.danger,.op-card.danger,.alert.danger) strong{color:#b91c1c!important}
+html:not([data-theme="dark"]) body.app-standard main :is(.kpi.ok,.op-card.ok) strong{color:#15803d!important}
+html:not([data-theme="dark"]) body.app-standard :is(table,thead,tbody,tr,td,th){border-color:#e2e8f0!important}
+html:not([data-theme="dark"]) body.app-standard :is(thead,thead tr,thead th){background:#edf2f7!important;color:#243449!important}
+html:not([data-theme="dark"]) body.app-standard tbody tr,html:not([data-theme="dark"]) body.app-standard tbody tr td{background:#fff!important;color:#172334!important}
+html:not([data-theme="dark"]) body.app-standard tbody tr:nth-child(even),html:not([data-theme="dark"]) body.app-standard tbody tr:nth-child(even) td{background:#f7f9fc!important}
+html:not([data-theme="dark"]) body.app-standard tbody tr:hover,html:not([data-theme="dark"]) body.app-standard tbody tr:hover td{background:#ecf3ff!important}
+html:not([data-theme="dark"]) body.app-standard .app-menu,html:not([data-theme="dark"]) .app-menu{background:#fff!important;color:#172334!important}
+html:not([data-theme="dark"]) .app-menu a.ativo{background:#2563eb!important;color:white!important;border-color:#2563eb!important}
+html:not([data-theme="dark"]) .app-menu a.ativo :is(span,b,strong,small){color:white!important}
+html:not([data-theme="dark"]) body.app-standard :is(input,select,textarea){background:#fff!important;color:#172334!important;border-color:#cbd5e1!important}
+html:not([data-theme="dark"]) body.app-standard :is(input,textarea)::placeholder{color:#718096!important}
+/* Login, MFA e seleção de ambiente: fundo branco e texto de alto contraste. */
+html:not([data-theme="dark"]) body:not(.app-standard) :is(.login,.env-login){background:#fff!important;background-image:none!important;color:#172334!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .card{background:#fff!important;border-color:#e2e8f0!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-list{background:transparent!important;gap:14px!important}
+html:not([data-theme="dark"]) body:not(.app-standard) :is(.env-card,.env-card.available){background:#fff!important;background-image:none!important;border:1px solid #dbe2ea!important;box-shadow:0 3px 12px rgba(15,23,42,.05)!important;color:#172334!important;border-radius:14px!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-card.available:hover{background:#f8fbff!important;border-color:#93b4fa!important;box-shadow:0 6px 18px rgba(15,23,42,.08)!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-card .env-title-row strong{color:#172334!important;font-weight:800!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-card .env-copy p{color:#536174!important;font-size:11px!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-icon{background:#eff6ff!important;color:#2563eb!important;border-color:#dbeafe!important;box-shadow:none!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-card .env-badge{background:#edfdf4!important;color:#166534!important;border-color:#bbf7d0!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-card.locked .env-badge{background:#fef2f2!important;color:#991b1b!important;border-color:#fecaca!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-card .env-action:not(:disabled){background:#2563eb!important;background-image:none!important;color:#fff!important;border:1px solid #2563eb!important;box-shadow:none!important;font-weight:750!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-card.locked .env-action{background:#f1f5f9!important;color:#64748b!important;border-color:#cbd5e1!important}
+html:not([data-theme="dark"]) body:not(.app-standard) :is(.env-meta,.env-meta span,.credit,.credit strong){color:#536174!important}
+/* Portas do CD: cinza claro, em vez do azul e preto do estilo antigo. */
+html:not([data-theme="dark"]) body:not(.app-standard) .dock{background:repeating-linear-gradient(0deg,#dde4ec 0 8px,#cbd5e1 9px,#e8edf3 10px)!important;border:1px solid #a8b5c5!important;border-bottom:none!important;box-shadow:inset 0 2px 12px rgba(51,65,85,.1)!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .dock::before{background:#94a3b8!important;box-shadow:none!important;opacity:.65!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .dock-number{color:#475569!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .dock-light{background:#10b981!important;box-shadow:0 0 8px rgba(16,185,129,.18)!important}
+html:not([data-theme="dark"]) body:not(.app-standard) .building{background:linear-gradient(180deg,#fff,#edf2f7)!important;border-color:#cbd5e1!important}
+@media(max-width:760px){html:not([data-theme="dark"]) body:not(.app-standard) .wrapper{padding:12px!important}html:not([data-theme="dark"]) body:not(.app-standard) .card{border-radius:18px!important}}
