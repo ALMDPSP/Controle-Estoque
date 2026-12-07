@@ -1,8 +1,0 @@
-CONTROLE DE ESTOQUE - Atualização v4.1
-
-Removidos da navegação: Orçamento, Equipamentos no Parque, Cockpit de Implantação e Leitor.
-Removidos seus atalhos das telas Dashboard, Filiais, Imobilizados, Acesso Celular, Central de Pendências e Relatórios.
-Removidas referências textuais à marca DPSP em telas e PDF de Expansão.
-Mantidas rotas, APIs, banco, tabelas e dados dos módulos por segurança. URLs diretas continuam acessíveis conforme autenticação/permissões atuais.
-Identificadores técnicos como cds_dpsp permanecem inalterados para não causar falhas.
-Arquivos gráficos existentes de login e ícones não foram redesenhados; verificar se têm marca incorporada visualmente.
