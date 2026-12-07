@@ -19,6 +19,34 @@ body{overflow-x:hidden}header{padding-left:16px!important;padding-right:16px!imp
 }
 @media(max-width:430px){.app-menu-left{grid-template-columns:1fr 1fr}.app-menu-right>a[href*='logout']{font-size:0}.app-menu-right>a[href*='logout']::after{content:'Sair';font-size:11px}.app-mobile-toggle{padding-left:10px;padding-right:10px}.app-mobile-toggle .mobile-label{display:none}}
 
+
+
+/* Menu com subcategorias (v10) — escuro como padrão; claro suportado. */
+.app-menu-left {gap:7px!important}
+.app-nav-group {display:block;width:100%;min-width:0;margin:0;border:0;background:transparent}
+.app-nav-group-title {list-style:none;display:flex;align-items:center;gap:0;width:100%;padding:11px 12px;min-height:44px;border:1px solid var(--line,#2b3444);border-radius:13px;background:var(--panel-2,#182434);color:var(--text,#e7ebf1);font-size:12px;font-weight:700;cursor:pointer;user-select:none;transition:background .15s,border-color .15s}
+.app-nav-group-title::-webkit-details-marker{display:none}
+.app-nav-group-title:hover{border-color:#52708d;background:#22334a}
+.app-nav-group-title:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+.app-nav-chevron{font-size:19px;line-height:1;margin-left:auto;color:var(--muted,#a9b9c9);transform:rotate(0deg);transition:transform .18s ease}
+.app-nav-group[open] .app-nav-chevron{transform:rotate(180deg)}
+.app-nav-group[open]>.app-nav-group-title{border-color:rgba(96,165,250,.45);background:#192d43}
+.app-nav-group:has(.ativo)>.app-nav-group-title{border-color:rgba(96,165,250,.52);color:#bcdcff}
+.app-nav-group-links{display:flex;flex-direction:column;gap:5px;margin:6px 0 8px 12px;padding:0 0 0 10px;border-left:2px solid rgba(116,160,202,.25)}
+.app-nav-group-links>a{min-height:38px!important;width:100%!important;padding:8px 9px!important;font-size:11px!important;border-radius:10px!important;line-height:1.25}
+.app-nav-group-links .nav-ico{width:20px;height:20px;flex-basis:20px;font-size:10px}
+html:not([data-theme="dark"]) .app-nav-group-title{background:#f8fafc;color:#243449;border-color:#e2e8f0}
+html:not([data-theme="dark"]) .app-nav-group-title:hover{background:#edf4ff;border-color:#bfdbfe}
+html:not([data-theme="dark"]) .app-nav-group[open]>.app-nav-group-title{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+html:not([data-theme="dark"]) .app-nav-group:has(.ativo)>.app-nav-group-title{color:#1d4ed8}
+html:not([data-theme="dark"]) .app-nav-chevron{color:#64748b}
+html:not([data-theme="dark"]) .app-nav-group-links{border-left-color:#dbeafe}
+@media(max-width:1179px){
+  .app-nav-group{grid-column:1/-1}
+  .app-nav-group-title{width:100%}
+  .app-nav-group-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-left:8px}
+}
+@media(max-width:600px){.app-nav-group-links{grid-template-columns:1fr}}
 </style>
 <nav class="app-menu" id="app-menu">
   <button type="button" class="app-mobile-toggle" id="app-mobile-toggle" aria-expanded="false" aria-controls="app-menu-links"><span>☰</span><span class="mobile-label">Menu</span></button>
@@ -26,6 +54,9 @@ body{overflow-x:hidden}header{padding-left:16px!important;padding-right:16px!imp
   <div class="app-menu-left" id="app-menu-links">
     <a href="{{ url_for('dashboard') }}" class="{{ 'ativo' if request.endpoint == 'dashboard' else '' }}"><span class="nav-ico">◉</span>Dashboard</a>
     <a href="{{ url_for('pagina_agente_ia') }}" class="app-ai-link {{ 'ativo' if request.endpoint == 'pagina_agente_ia' else '' }}"><span class="nav-ico">✦</span>Agente IA</a>
+    <details class="app-nav-group" data-nav-group="operacao">
+      <summary class="app-nav-group-title"><span class="nav-ico">▦</span><span>Operação</span><span class="app-nav-chevron" aria-hidden="true">⌄</span></summary>
+      <div class="app-nav-group-links">
     <a href="{{ url_for('index') }}" class="{{ 'ativo' if request.endpoint == 'index' else '' }}"><span class="nav-ico">▦</span>Estoque</a>
     {% if role == 'consulta' %}
     <a href="#" class="app-admin-locked" data-role-locked="Expedição" title="Expedição e baixa bloqueadas para o perfil Consulta"><span class="nav-ico">⇆</span>🔒 Expedição</a>
@@ -34,6 +65,11 @@ body{overflow-x:hidden}header{padding-left:16px!important;padding-right:16px!imp
     {% endif %}
     <a href="{{ url_for('pagina_produtos') }}" class="{{ 'ativo' if request.endpoint == 'pagina_produtos' else '' }}"><span class="nav-ico">▦</span>Cadastro de Produtos</a>
     <a href="{{ url_for('pagina_imobilizados') }}" class="{{ 'ativo' if request.endpoint == 'pagina_imobilizados' else '' }}"><span class="nav-ico">⬡</span>Imobilizados</a>
+      </div>
+    </details>
+    <details class="app-nav-group" data-nav-group="expansao">
+      <summary class="app-nav-group-title"><span class="nav-ico">⌘</span><span>Expansão</span><span class="app-nav-chevron" aria-hidden="true">⌄</span></summary>
+      <div class="app-nav-group-links">
     <a href="{{ url_for('pagina_filiais') }}" class="{{ 'ativo' if request.endpoint in ['pagina_filiais','pagina_filial_detalhe'] else '' }}"><span class="nav-ico">⌘</span>Filiais</a>
     <a href="{{ url_for('pagina_projecao_lojas') }}" class="{{ 'ativo' if request.endpoint == 'pagina_projecao_lojas' else '' }}"><span class="nav-ico">◍</span>Projeção de abertura e lojas</a>
     {% if site_area == 'expansao' %}<a href="{{ url_for('pagina_manuais') }}" class="{{ 'ativo' if request.endpoint == 'pagina_manuais' else '' }}"><span class="nav-ico">▤</span>Manuais e Procedimentos</a>{% endif %}
@@ -41,12 +77,22 @@ body{overflow-x:hidden}header{padding-left:16px!important;padding-right:16px!imp
     {% if site_area == 'expansao' %}<a href="{{ url_for('pagina_checklist') }}" class="{{ 'ativo' if request.endpoint == 'pagina_checklist' else '' }}"><span class="nav-ico">✓</span>Checklist de Inauguração</a>{% endif %}
     <a href="{{ url_for('pagina_loja_virtual') }}" class="{{ 'ativo' if request.endpoint == 'pagina_loja_virtual' else '' }}"><span class="nav-ico">◨</span>Loja Virtual 3D</a>
     <a href="{{ url_for('pagina_acesso_celular') }}" class="{{ 'ativo' if request.endpoint == 'pagina_acesso_celular' else '' }}"><span class="nav-ico">▦</span>Celular</a>
+      </div>
+    </details>
+    <details class="app-nav-group" data-nav-group="consultas">
+      <summary class="app-nav-group-title"><span class="nav-ico">▤</span><span>Consultas e relatórios</span><span class="app-nav-chevron" aria-hidden="true">⌄</span></summary>
+      <div class="app-nav-group-links">
     <a href="{{ url_for('pagina_historico') }}" class="{{ 'ativo' if request.endpoint == 'pagina_historico' else '' }}"><span class="nav-ico">◴</span>Histórico</a>
     {% if role == 'consulta' %}
     <a href="#" class="app-admin-locked" data-role-locked="Relatórios" title="Relatórios bloqueados para o perfil Consulta"><span class="nav-ico">▦</span>🔒 Relatórios</a>
     {% else %}
     <a href="{{ url_for('pagina_relatorios') }}" class="{{ 'ativo' if request.endpoint == 'pagina_relatorios' else '' }}"><span class="nav-ico">▦</span>Relatórios</a>
     {% endif %}
+      </div>
+    </details>
+    <details class="app-nav-group" data-nav-group="administracao">
+      <summary class="app-nav-group-title"><span class="nav-ico">⚙</span><span>Administração</span><span class="app-nav-chevron" aria-hidden="true">⌄</span></summary>
+      <div class="app-nav-group-links">
     {% if is_admin %}
     <a href="{{ url_for('pagina_gestao_dados') }}" class="{{ 'ativo' if request.endpoint == 'pagina_gestao_dados' else '' }}"><span class="nav-ico">◫</span>Gestão de Dados</a>
     {% elif role == 'consulta' %}
@@ -55,6 +101,8 @@ body{overflow-x:hidden}header{padding-left:16px!important;padding-right:16px!imp
     <a href="#" class="app-admin-locked" data-admin-only="Gestão de Dados" title="Gestão de Dados disponível somente para Administrador"><span class="nav-ico">◫</span>🔒 Gestão de Dados</a>
     {% endif %}
     {% if is_admin %}<a href="{{ url_for('pagina_usuarios') }}" class="{{ 'ativo' if request.endpoint == 'pagina_usuarios' else '' }}"><span class="nav-ico">◪</span>Gestão de Usuários</a>{% endif %}
+      </div>
+    </details>
   </div>
   <div class="app-menu-right">
     <div class="global-search-wrap">
@@ -86,6 +134,10 @@ body{overflow-x:hidden}header{padding-left:16px!important;padding-right:16px!imp
   themeSelect?.addEventListener('change',()=>{localStorage.setItem(THEME_KEY,themeSelect.value);aplicarTema(themeSelect.value);window.appToast?.(`Tema ${themeSelect.options[themeSelect.selectedIndex].text.replace(/^[^A-Za-zÀ-ÿ]+/,'').trim()} selecionado.`,'ok');});
   const onSystemChange=()=>{if((localStorage.getItem(THEME_KEY)||'auto')==='auto')aplicarTema('auto');};
   if(media.addEventListener)media.addEventListener('change',onSystemChange);else media.addListener?.(onSystemChange);
+  // Exibe automaticamente a categoria da página ativa.
+  document.querySelectorAll('#app-menu-links .app-nav-group').forEach(group=>{
+    if(group.querySelector('a.ativo')) group.open=true;
+  });
   const menu=document.getElementById('app-menu'), toggle=document.getElementById('app-mobile-toggle');
   if(toggle&&menu){toggle.addEventListener('click',()=>{const aberto=menu.classList.toggle('mobile-open');toggle.setAttribute('aria-expanded',aberto?'true':'false');});document.addEventListener('click',e=>{if(window.innerWidth<=850&&menu.classList.contains('mobile-open')&&!e.target.closest('#app-menu')){menu.classList.remove('mobile-open');toggle.setAttribute('aria-expanded','false');}});}
   window.appToast=function(msg,tipo='info'){const wrap=document.getElementById('app-toasts');if(!wrap)return;const el=document.createElement('div');el.className='app-toast '+(tipo==='erro'?'erro':tipo==='ok'?'ok':'');el.textContent=String(msg);wrap.appendChild(el);setTimeout(()=>el.remove(),4200)};
