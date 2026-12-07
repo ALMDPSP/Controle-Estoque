@@ -1,0 +1,39 @@
+/* Tema claro de alto contraste v8: escopo preserva o modo escuro */
+/* Painéis retirados do Dashboard em AMBOS os temas, dados continuam disponíveis para JS. */
+body.page-dashboard .dashboard-legacy-hidden,
+body.app-standard .dashboard-legacy-hidden { display:none !important; }
+html:not([data-theme="dark"]) {
+ --bg:#f7f8fa!important;--panel:#fff!important;--panel-2:#fff!important;--panel2:#fff!important;
+ --text:#17212f!important;--muted:#374151!important;--line:#e0e5ec!important;
+}
+html:not([data-theme="dark"]) body.app-standard :is(.panel,.card,.kpi,.stat-box,.exec-card,.hero-mini,.hero-metric,.tipo,.op-card,.op-detail,.horizon,.shortcut-card,.proxima-loja,.health-item,.expansao-chip,.fluxo-col,.fluxo-list,.fluxo-item,.fluxo-col-head,.tipo-grafico-card,.chart-exp-wrap,.chart-card,.exp-item,.capacidade-card,.capacidade-abertura,.capacidade-proxima,.summary-card,.metric-card,.info-card,.tile,.alert,.mov,.tipo-flyout,.tipo-item,.branch-mini,.branches-card,.inv-summary>div) {
+ background:#fff!important;background-image:none!important;border-color:#e0e5ec!important;color:#17212f!important;
+}
+html:not([data-theme="dark"]) body.app-standard main :is(.panel,.card,.kpi,.stat-box,.exec-card,.hero-mini,.hero-metric,.tipo,.op-card,.op-detail,.horizon,.shortcut-card,.proxima-loja,.health-item,.expansao-chip,.fluxo-col,.fluxo-list,.fluxo-item,.fluxo-col-head,.tipo-grafico-card,.chart-card,.exp-item,.capacidade-card,.summary-card,.metric-card,.info-card,.tile,.alert,.mov,.tipo-item) :is(h1,h2,h3,h4,p,span,small,strong,b,div,label) {color:#17212f!important;}
+html:not([data-theme="dark"]) body.app-standard :is(.panel,.card,.kpi,.stat-box,.exec-card,.hero-mini,.hero-metric,.tipo,.op-card,.op-detail,.horizon,.shortcut-card,.proxima-loja,.health-item,.expansao-chip,.fluxo-col,.fluxo-item,.tipo-grafico-card,.chart-card,.exp-item,.capacidade-card,.summary-card,.metric-card,.info-card,.alert,.mov) :is(input,select,textarea) {background:#fff!important;color:#17212f!important;}
+html:not([data-theme="dark"]) body.app-standard :is(.capacidade-numero,.kpi.accent strong,.shortcut-link,.expansao-chip strong) {color:#1d4ed8!important;}
+html:not([data-theme="dark"]) body.app-standard :is(.alert.danger strong,.kpi.danger strong,.op-card.danger strong) {color:#b91c1c!important;}
+html:not([data-theme="dark"]) body.app-standard :is(.kpi.ok strong,.op-card.ok strong) {color:#15803d!important;}
+html:not([data-theme="dark"]) body.app-standard :is(.fluxo-col-head,.fluxo-col-head h3,.fluxo-col-head p) {background:#f8fafc!important;color:#17212f!important;}
+html:not([data-theme="dark"]) body.app-standard :is(.flow-step,.capacidade-abertura,.grafico-card,.chart-exp-wrap,.op-panel,.chart-wrap) {background:#fff!important;}
+html:not([data-theme="dark"]) body.app-standard :is(thead,thead th){background:#edf2f7!important;color:#17212f!important;}
+html:not([data-theme="dark"]) body.app-standard tbody tr td {background:#fff!important;color:#17212f!important;}
+html:not([data-theme="dark"]) body.app-standard tbody tr:nth-child(even) td{background:#f7f9fc!important;}
+html:not([data-theme="dark"]) body.app-standard tbody tr:hover td{background:#eef4fd!important;}
+html:not([data-theme="dark"]) body.app-standard :is(.stat-box .num,.stat-box .lbl,.op-card strong,.op-card span,.op-card small,.hero-mini strong,.hero-mini span,.hero-mini small){color:#17212f!important;}
+html:not([data-theme="dark"]) .app-menu a.ativo,html:not([data-theme="dark"]) .app-menu a.ativo :is(span,strong,b){background:#2563eb!important;color:#fff!important;}
+/* Foco do login: uma única borda no contêiner, nada de anéis duplicados */
+html:not([data-theme="dark"]) body:not(.app-standard) .login .input-wrap {background:#fff!important;border:1px solid #d0d7e2!important;border-radius:12px!important;box-shadow:none!important;outline:0!important;padding:0!important;}
+html:not([data-theme="dark"]) body:not(.app-standard) .login .input-wrap input {width:100%!important;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:12px!important;color:#17212f!important;padding:0 80px 0 44px!important;}
+html:not([data-theme="dark"]) body:not(.app-standard) .login .input-wrap input:focus {border:0!important;outline:none!important;box-shadow:none!important;}
+html:not([data-theme="dark"]) body:not(.app-standard) .login .input-wrap:focus-within {border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.12)!important;outline:none!important;}
+html:not([data-theme="dark"]) body:not(.app-standard) .login .input-wrap svg {left:14px!important;z-index:2!important;}
+html:not([data-theme="dark"]) body:not(.app-standard) .login .password-toggle {right:8px!important;}
+/* Cartões da seleção de ambiente branco; nenhum gradiente azul no fundo */
+html:not([data-theme="dark"]) body:not(.app-standard) :is(.env-card,.env-card.available,.env-card.locked) {background:#fff!important;background-image:none!important;border:1px solid #dce2e9!important;color:#17212f!important;box-shadow:0 3px 10px rgba(15,23,42,.05)!important;}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-card :is(h2,h3,b,strong,p,span){color:#17212f!important;}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-card .env-action {background:#2563eb!important;background-image:none!important;color:white!important;border:1px solid #2563eb!important;}
+html:not([data-theme="dark"]) body:not(.app-standard) .env-card.locked .env-action {background:#f1f5f9!important;color:#64748b!important;border-color:#cbd5e1!important;}
+/* As docas são partes estáticas. A animação de logística fica intacta. */
+html:not([data-theme="dark"]) body:not(.app-standard) .dock {background:repeating-linear-gradient(0deg,#e3e8ef 0 8px,#cbd5e1 9px,#edf2f7 10px)!important;border-color:#9caebf!important;}
+html:not([data-theme="dark"]) body:not(.app-standard) .dock-number {color:#334155!important;}
