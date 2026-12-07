@@ -1,0 +1,101 @@
+/* Controle de Estoque — refinamento do tema CLARO, 2026-12-07.
+   Sobreposição visual sem mudanças de dados, rotas ou scripts. */
+html[data-theme="light"] body.app-standard .page-dashboard {
+  --bg:#f5f7fb;--panel:#fff;--panel-2:#f8fafc;--text:#17263c;
+  --muted:#617188;--line:#e1e8f0;--accent:#2563eb;--ok:#15803d;
+}
+html[data-theme="light"] body.app-standard .page-dashboard :is(.fluxo-col,.fluxo-col-head,.fluxo-loja,.fluxo-empty,.alert,.exp-item,.chart-exp-wrap,.cd-dashboard-panel,.exec-card,.hero-metric,.health-mini,.health-item,.tipo-flyout,.tipo-item,.dashboard-alert-panel,.capacidade-card,.capacidade-abertura,.capacidade-proxima,.capacidade-sem-kit){
+  background:#fff!important;background-image:none!important;color:#17263c!important;
+  border-color:#e1e8f0!important;box-shadow:none!important;
+}
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-col {
+  border-radius:14px!important;overflow:hidden;
+}
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-col-head {
+  background:#f2f6fc!important;border-bottom:1px solid #e1e8f0!important;
+}
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-list {
+  background:#fff!important;scrollbar-color:#cbd5e1 #fff!important;
+}
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-loja {
+  background:#f8fafc!important;border-radius:9px!important;
+}
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-col h3,
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-loja b,
+html[data-theme="light"] body.app-standard .page-dashboard .alert strong,
+html[data-theme="light"] body.app-standard .page-dashboard .hero-title,
+html[data-theme="light"] body.app-standard .page-dashboard .hero-card h2,
+html[data-theme="light"] body.app-standard .page-dashboard .exp-item .desc,
+html[data-theme="light"] body.app-standard .page-dashboard .tipo-item b {
+  color:#17263c!important;-webkit-text-fill-color:#17263c!important;
+}
+html[data-theme="light"] body.app-standard .page-dashboard :is(.fluxo-col-head p,.fluxo-loja .meta,.fluxo-loja .datas small,.alert span,.panel-sub,.exp-item .codigo,.tipo-item span) { color:#607187!important; }
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-loja .uf {color:#1d4ed8!important;background:#eff6ff!important;border-color:#bfdbfe!important}
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-loja .datas strong {color:#1d4ed8!important}
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-col.inauguracao .fluxo-loja .datas strong {color:#15803d!important}
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-count {color:#1d4ed8!important;background:#eff6ff!important;border-color:#bfdbfe!important}
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-col.inauguracao .fluxo-count {color:#15803d!important;background:#ecfdf5!important;border-color:#bbf7d0!important}
+html[data-theme="light"] body.app-standard .page-dashboard .alert {background:#fff!important;border-left:3px solid #f59e0b!important;box-shadow:none!important}
+html[data-theme="light"] body.app-standard .page-dashboard .alert.danger {border-left-color:#dc2626!important}
+html[data-theme="light"] body.app-standard .page-dashboard .alert.ok {border-left-color:#16a34a!important}
+html[data-theme="light"] body.app-standard .page-dashboard .hero-card,
+html[data-theme="light"] body.app-standard .page-dashboard .shortcut-card,
+html[data-theme="light"] body.app-standard .page-dashboard .kpi,
+html[data-theme="light"] body.app-standard .page-dashboard .panel {
+  background:#fff!important;background-image:none!important;border-color:#e1e8f0!important;
+  box-shadow:0 1px 2px rgba(15,35,60,.04),0 5px 16px rgba(15,35,60,.035)!important;
+}
+html[data-theme="light"] body.app-standard .page-dashboard .hero-eyebrow {background:#eff6ff!important;color:#1d4ed8!important;border-color:#dbeafe!important}
+html[data-theme="light"] body.app-standard .page-dashboard .shortcut-link {color:#1d4ed8!important}
+html[data-theme="light"] body.app-standard .page-dashboard .dashboard-alert-panel .alerts {background:#fff!important}
+html[data-theme="light"] body.app-standard .page-dashboard .chart-exp-wrap {background:#fff!important}
+html[data-theme="light"] body.app-standard .page-dashboard .exp-item {background:#f8fafc!important}
+html[data-theme="light"] body.app-standard .page-dashboard .kpi strong {color:#1d4ed8!important}
+html[data-theme="light"] body.app-standard .page-dashboard .kpi.ok strong {color:#15803d!important}
+html[data-theme="light"] body.app-standard .page-dashboard .kpi.warn strong {color:#a16207!important}
+html[data-theme="light"] body.app-standard .page-dashboard .kpi.danger strong {color:#dc2626!important}
+html[data-theme="light"] body.app-standard .page-dashboard .fluxo-empty {color:#617188!important}
+
+/* Autenticação: mantém a ilustração logística, clareia somente o formulário. */
+html[data-theme="light"] body:not(.app-standard) .wrapper > .card {
+  background:#fff!important;background-image:none!important;
+  border:1px solid #e1e8f0!important;
+  box-shadow:0 24px 55px rgba(25,42,70,.12)!important;
+}
+html[data-theme="light"] body:not(.app-standard) .login {
+  background:#fff!important;background-image:none!important;color:#17263c!important;
+}
+html[data-theme="light"] body:not(.app-standard) .login h1 {
+  background:none!important;background-image:none!important;color:#17263c!important;
+  -webkit-text-fill-color:#17263c!important;text-shadow:none!important;
+}
+html[data-theme="light"] body:not(.app-standard) .login :is(.brand-name,.field label,.security-chip b) {
+  color:#17263c!important;-webkit-text-fill-color:#17263c!important;
+}
+html[data-theme="light"] body:not(.app-standard) .login :is(.subtitle,.login-status,.login-clock,.brand-name span,.security-chip,.login-section-kicker) {
+  color:#5f7187!important;-webkit-text-fill-color:currentColor!important;
+}
+html[data-theme="light"] body:not(.app-standard) .login .login-section-kicker,
+html[data-theme="light"] body:not(.app-standard) .login .brand-name span {color:#1d4ed8!important;-webkit-text-fill-color:#1d4ed8!important}
+html[data-theme="light"] body:not(.app-standard) .login :is(.logo,.security-chip,.access-badge,.login-options,.login-footnote,.security-note) {
+  background:#f8fafc!important;background-image:none!important;border-color:#e2e8f0!important;
+  box-shadow:none!important;color:#475569!important;
+}
+html[data-theme="light"] body:not(.app-standard) .login .input-wrap input {
+  background:#fff!important;border:1px solid #cbd5e1!important;color:#17263c!important;
+  -webkit-text-fill-color:#17263c!important;box-shadow:none!important;
+}
+html[data-theme="light"] body:not(.app-standard) .login .input-wrap input:focus {
+  border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.14)!important;
+}
+html[data-theme="light"] body:not(.app-standard) .login input::placeholder {color:#94a3b8!important;-webkit-text-fill-color:#94a3b8!important}
+html[data-theme="light"] body:not(.app-standard) .login .input-wrap svg {color:#64748b!important}
+html[data-theme="light"] body:not(.app-standard) .login button[type="submit"] {
+  background:#2563eb!important;background-image:none!important;color:#fff!important;
+  box-shadow:0 4px 12px rgba(37,99,235,.18)!important;
+}
+html[data-theme="light"] body:not(.app-standard) .login button[type="submit"]:hover {background:#1d4ed8!important}
+html[data-theme="light"] body:not(.app-standard) .login .access-badge {color:#0f766e!important}
+html[data-theme="light"] body:not(.app-standard) .login .security-strip {background:transparent!important}
+html[data-theme="light"] body:not(.app-standard) .login :is(.login-clock,.login-status) {opacity:1!important}
+@media(max-width:760px){html[data-theme="light"] body:not(.app-standard) .login {padding:28px 22px!important}}
