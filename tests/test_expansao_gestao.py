@@ -109,7 +109,7 @@ class GestaoTest(unittest.TestCase):
 
     def test_rejected_stock_delete_keeps_connection_usable(self):
         exp.reservar(db,'001',[1],'teste')
-        response=self.client.delete('/api/itens/1')
+        response=self.client.delete('/api/itens/1',headers=self.headers)
         self.assertEqual(response.status_code,409)
         self.assertTrue(db.buscar_item_por_id(1))
         exp.liberar(db,'001','teste')
