@@ -81,7 +81,6 @@ html:not([data-theme="dark"]) .global-search-results{background:#fff!important;b
     {% if role == 'consulta' %}
     <a href="#" class="app-admin-locked" data-role-locked="Expedição" title="Expedição e baixa bloqueadas para o perfil Consulta"><span class="nav-ico">⇆</span>🔒 Expedição</a>
     {% else %}
-    <a href="{{ url_for('pagina_expedicao') }}" class="{{ 'ativo' if request.endpoint == 'pagina_expedicao' else '' }}"><span class="nav-ico">⇆</span>Expedição</a>
     {% endif %}
     <a href="{{ url_for('pagina_produtos') }}" class="{{ 'ativo' if request.endpoint == 'pagina_produtos' else '' }}"><span class="nav-ico">▦</span>Cadastro de Produtos</a>
     <a href="{{ url_for('pagina_imobilizados') }}" class="{{ 'ativo' if request.endpoint == 'pagina_imobilizados' else '' }}"><span class="nav-ico">⬡</span>Imobilizados</a>

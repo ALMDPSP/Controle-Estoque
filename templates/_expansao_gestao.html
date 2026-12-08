@@ -7,6 +7,6 @@
     {% if role != 'consulta' %}<button type="submit" class="ui-btn ui-btn-primary" id="exp-salvar">Salvar checklist e responsáveis</button>{% endif %}
   </form>
   <section class="exp-dialog-section"><h3>Estoque previsto e reservas</h3><p>Previsto é uma simulação pela ordem de Entrada de TI. Ao confirmar, os registros ficam exclusivos desta filial. Cada registro de estoque é reservado por inteiro, incluindo eventuais quantidades excedentes ao kit.</p><div id="exp-estoque"></div><div id="exp-reservas-info"></div>
-  {% if role != 'consulta' %}<div class="exp-actions"><button type="button" class="ui-btn ui-btn-primary" id="exp-reservar">Reservar equipamentos previstos</button><button type="button" class="ui-btn ui-btn-secondary" id="exp-liberar">Liberar reservas desta filial</button><a class="ui-btn ui-btn-secondary" href="/expedicao">Abrir Expedição</a></div>{% endif %}</section>
+  {% if role != 'consulta' %}<div class="exp-actions"><button type="button" class="ui-btn ui-btn-primary" id="exp-reservar">Reservar equipamentos previstos</button><button type="button" class="ui-btn ui-btn-secondary" id="exp-liberar">Liberar reservas desta filial</button><a class="ui-btn ui-btn-secondary" href="/expedicao">Acompanhamento / NF</a></div>{% endif %}</section>
   <section class="exp-dialog-section"><h3>Histórico de alterações</h3><p>Até 200 eventos recentes, registrados a partir desta atualização.</p><div id="exp-historico"></div></section>
 </dialog>
