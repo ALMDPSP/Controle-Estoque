@@ -55,6 +55,22 @@
   {% endif %}
 </section>
 
+{% if site_area == 'expansao' and is_admin %}
+<section class="panel" id="limpeza-expansao" style="border-color:var(--danger,#dc2626)">
+  <h2>Limpeza do ambiente Expansão</h2>
+  <p class="sub">Ação excepcional: remove <strong>todos os equipamentos cadastrados no Estoque Expansão</strong> e retira as lojas atuais da fila de <strong>Expedição</strong>. Não exclui as lojas do Acompanhamento, cadastro de filiais, imobilizados, produtos, histórico existente ou registros do Estoque CD. Lojas novas cadastradas depois poderão aparecer normalmente na Expedição.</p>
+  <div class="health-grid" style="margin-bottom:12px">
+    <div class="health-row"><span>Registros do Estoque Expansão</span><b id="limpeza-itens">Consultando...</b></div>
+    <div class="health-row"><span>Registros de lojas no Acompanhamento</span><b id="limpeza-lojas">Consultando...</b></div>
+  </div>
+  <div class="actions"><a href="/backup" class="ui-btn ui-btn-excel" target="_blank" rel="noopener">1. Baixar backup antes da limpeza</a><button type="button" class="ui-btn ui-btn-secondary" onclick="carregarPreviaLimpeza()">Atualizar quantidades</button></div>
+  <p class="sub" style="margin-top:13px">2. Depois de salvar o backup, marque a confirmação e digite exatamente <strong>ZERAR EXPANSAO</strong>:</p>
+  <label style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><input type="checkbox" id="limpeza-backup"> Já baixei e conferi meu backup</label>
+  <div class="actions" style="align-items:center"><input id="limpeza-confirmacao" type="text" placeholder="ZERAR EXPANSAO" autocomplete="off" style="min-height:38px;padding:8px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--text)"><button type="button" class="ui-btn ui-btn-danger" id="limpeza-executar" onclick="executarLimpezaExpansao()">3. Zerar Estoque Expansão e fila de Expedição</button></div>
+  <p id="limpeza-resultado" role="status" class="sub" style="margin-top:12px"></p>
+</section>
+{% endif %}
+
 <section class="panel">
   <h2>{% if site_area == 'estoque_cd' %}Retenção do histórico de movimentações do CD{% else %}Retenção do histórico de movimentações{% endif %}</h2>
   <p class="sub">{% if site_area == 'estoque_cd' %}A política e o expurgo são aplicados somente às movimentações do Estoque CD. Nenhum registro de outro ambiente é incluído nesta rotina.{% elif pode_gerenciar_dados %}Mantém o período operacional no banco. Ao executar, o Excel de auditoria é criado antes da exclusão e baixado automaticamente.{% else %}Consulta da política de retenção atual. Alterações e expurgo ficam disponíveis somente para o Administrador.{% endif %}</p>
@@ -95,6 +111,37 @@
   <div class="table-wrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>Arquivo</th><th>Linhas</th><th>Criadas</th><th>Atualizadas</th><th>Ignoradas</th><th>Usuário</th></tr></thead><tbody id="tb-import"><tr><td colspan="8" class="empty">Consultando...</td></tr></tbody></table></div>
 </section>
 </main>{% include '_footer.html' %}
+
+{% if site_area == 'expansao' and is_admin %}
+<script>
+async function carregarPreviaLimpeza(){
+  const out=document.getElementById('limpeza-resultado');
+  try{
+    const r=await fetch('/api/admin/limpeza-expansao/previa',{cache:'no-store'});
+    const x=await r.json(); if(!r.ok)throw new Error(x.erro||'Falha ao consultar');
+    document.getElementById('limpeza-itens').textContent=x.itens_estoque_expansao;
+    document.getElementById('limpeza-lojas').textContent=x.registros_acompanhamento;
+    out.textContent='Fila atual: '+x.filiais_ja_ocultas+' lojas já ocultadas.';
+  }catch(e){out.textContent='Erro: '+e.message}
+}
+async function executarLimpezaExpansao(){
+  const out=document.getElementById('limpeza-resultado');
+  const confirmado=document.getElementById('limpeza-confirmacao').value.trim();
+  const backup=document.getElementById('limpeza-backup').checked;
+  if(confirmado!=='ZERAR EXPANSAO'||!backup){out.textContent='Confirme o backup e digite ZERAR EXPANSAO.';return}
+  if(!confirm('Confirmar exclusão de TODOS os registros do Estoque Expansão e remoção de TODAS as lojas atuais da fila de Expedição? Esta ação não pode ser desfeita sem backup.'))return;
+  const btn=document.getElementById('limpeza-executar');btn.disabled=true;
+  try{
+    const r=await fetch('/api/admin/limpeza-expansao/executar',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':{{ csrf_token|tojson }}},body:JSON.stringify({confirmacao:confirmado,backup_confirmado:backup})});
+    const x=await r.json();if(!r.ok)throw new Error(x.erro||'Falha na limpeza');
+    out.textContent='Limpeza concluída: '+x.itens_excluidos+' registros excluídos; '+x.filiais_ocultadas_total+' lojas retiradas da Expedição.';
+    document.getElementById('limpeza-confirmacao').value='';document.getElementById('limpeza-backup').checked=false;
+    await carregarPreviaLimpeza();
+  }catch(e){out.textContent='Erro: '+e.message}finally{btn.disabled=false}
+}
+document.addEventListener('DOMContentLoaded',carregarPreviaLimpeza);
+</script>
+{% endif %}
 <script>
 const IS_CD={{ 'true' if site_area == 'estoque_cd' else 'false' }};
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));

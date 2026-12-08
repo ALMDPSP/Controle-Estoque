@@ -4094,3 +4094,57 @@ def definir_exclusao_expedicao(filial, excluir, usuario):
         raise
     finally:
         cur.close(); conn.close()
+
+
+# v12 · Limpeza administrativa controlada, restrita ao ambiente Expansão.
+def previa_limpeza_expansao():
+    if get_site_area() != 'expansao':
+        raise ValueError('Esta limpeza existe somente no ambiente Expansão.')
+    conn=get_conn(); cur=get_cursor(conn)
+    try:
+        _garantir_exclusoes_expedicao(cur)
+        cur.execute(q("SELECT COUNT(*) AS total FROM itens WHERE site_area=?"), ('expansao',))
+        total=int(cur.fetchone()['total'] or 0)
+        cur.execute(q("SELECT COUNT(*) AS total FROM acompanhamento_expansao WHERE TRIM(COALESCE(filial,''))<>''"))
+        acomp=int(cur.fetchone()['total'] or 0)
+        cur.execute(q("SELECT COUNT(*) AS total FROM expedicao_fila_excluida WHERE site_area=?"), ('expansao',))
+        excl=int(cur.fetchone()['total'] or 0)
+        conn.commit()
+        return {'itens_estoque_expansao':total,'registros_acompanhamento':acomp,'filiais_ja_ocultas':excl}
+    except Exception:
+        conn.rollback(); raise
+    finally:
+        cur.close(); conn.close()
+
+
+def zerar_fila_e_estoque_expansao(usuario):
+    """Operação atômica: oculta todas as filiais atuais da fila e exclui
+    somente itens.site_area='expansao'. Não altera CD, imobilizados,
+    produtos, cadastro de filiais, acompanhamento nem históricos anteriores.
+    """
+    if get_site_area() != 'expansao':
+        raise ValueError('Não é permitido executar fora de Expansão.')
+    conn=get_conn(); cur=get_cursor(conn)
+    try:
+        _garantir_exclusoes_expedicao(cur)
+        cur.execute(q("SELECT DISTINCT TRIM(filial) AS filial FROM acompanhamento_expansao WHERE filial IS NOT NULL AND TRIM(filial)<>''"))
+        codigos=[str(row['filial']) for row in cur.fetchall()]
+        cur.execute(q('SELECT filial FROM expedicao_fila_excluida WHERE site_area=?'), ('expansao',))
+        excluidas={str(row['filial']) for row in cur.fetchall()}
+        novos=[c for c in codigos if c not in excluidas]
+        agora=datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        for codigo in novos:
+            cur.execute(q('INSERT INTO expedicao_fila_excluida (site_area, filial, excluido_por, excluido_em) VALUES (?,?,?,?)'),
+                        ('expansao',codigo,str(usuario or 'administrador'),agora))
+        cur.execute(q('SELECT COUNT(*) AS total FROM itens WHERE site_area=?'), ('expansao',))
+        total=int(cur.fetchone()['total'] or 0)
+        cur.execute(q('DELETE FROM itens WHERE site_area=?'), ('expansao',))
+        observacao=f'Limpeza administrativa: {total} registros do Estoque Expansão excluídos e {len(novos)} filiais removidas da fila de Expedição ({len(codigos)} filiais no Acompanhamento). Cadastros e Estoque CD preservados.'
+        cur.execute(q('INSERT INTO movimentacoes (item_id,tipo,quantidade,usuario,data_hora,observacao,site_area) VALUES (?,?,?,?,?,?,?)'),
+                    (0,'limpeza_administrativa_expansao',str(total),str(usuario or 'administrador'),agora,observacao,'expansao'))
+        conn.commit()
+        return {'ok':True,'itens_excluidos':total,'filiais_ocultadas_agora':len(novos),'filiais_ocultadas_total':len(codigos)}
+    except Exception:
+        conn.rollback(); raise
+    finally:
+        cur.close(); conn.close()

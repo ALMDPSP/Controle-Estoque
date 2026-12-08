@@ -2666,6 +2666,32 @@ def pagina_gestao_dados():
     )
 
 
+@app.route('/api/admin/limpeza-expansao/previa', methods=['GET'])
+@admin_required
+def api_previa_limpeza_expansao():
+    if db.get_site_area() != 'expansao':
+        return jsonify({'erro':'Entre no ambiente Expansão para usar esta função.'}), 403
+    return jsonify(db.previa_limpeza_expansao())
+
+
+@app.route('/api/admin/limpeza-expansao/executar', methods=['POST'])
+@admin_required
+def api_executar_limpeza_expansao():
+    if not _csrf_ok():
+        return jsonify({'erro':'Sessão expirada. Atualize a página.'}), 400
+    if db.get_site_area() != 'expansao':
+        return jsonify({'erro':'Esta função é exclusiva de Expansão.'}), 403
+    dados=request.get_json(silent=True) or {}
+    if dados.get('confirmacao') != 'ZERAR EXPANSAO':
+        return jsonify({'erro':'Digite ZERAR EXPANSAO para confirmar.'}), 400
+    if dados.get('backup_confirmado') is not True:
+        return jsonify({'erro':'Confirme que salvou um backup antes de executar.'}), 400
+    resultado=db.zerar_fila_e_estoque_expansao(session.get('username'))
+    _invalidar_cache_expedicao()
+    _DASHBOARD_CACHE.clear()
+    return jsonify(resultado)
+
+
 @app.route("/api/expurgo-movimentacoes/status")
 @admin_required
 def api_status_expurgo_movimentacoes():
