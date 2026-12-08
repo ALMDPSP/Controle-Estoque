@@ -91,7 +91,7 @@ main{padding:26px 32px 60px;max-width:1500px;margin:0 auto}.kpis{display:grid;gr
     <details class="manual-card" id="manual-card">
       <summary>Cadastrar loja manualmente</summary>
       <div class="manual-body">
-        <p class="edit-hint">Preencha os dados da nova loja. Ao salvar, o cadastro será gravado no Acompanhamento de Expansão e sincronizado automaticamente com a aba <b>Filiais</b>.</p>
+        <p class="edit-hint">Preencha os dados da nova loja. O cadastro será sincronizado com Filiais e incluído na fila de Expedição. <strong>A inauguração não exige a baixa:</strong> exibiremos apenas um alerta caso faltem NF e patrimônio.</p>
         <form id="create-form">
           <div class="edit-grid">
             <div><label for="create-filial">Filial *</label><input id="create-filial" required placeholder="Ex.: 2707"></div>
@@ -329,7 +329,7 @@ function renderTable(){
   } else {
     tb.innerHTML = filtrados.map(x=>{
       const sel = selecionadas.has(Number(x.id));
-      return `<tr class="${sel?'selected':''}" data-id="${x.id}">${PODE_EDITAR?`<td class="center check-col"><input type="checkbox" class="row-check" value="${x.id}" data-id="${x.id}" ${sel?'checked':''}></td>`:''}<td class="mono">${esc(x.filial)}</td><td class="center"><span class="badge blue">${esc(x.bandeira||'-')}</span></td><td>${esc(x.descricao_filial||'-')}</td><td class="center mono">${esc(x.uf||'-')}</td><td><span class="badge muted">${esc(x.projeto||'-')}</span></td><td><span class="badge ${badgeStatus(x.status_filial)}">${esc(x.status_filial||'-')}</span></td><td class="center"><span class="yn ${norm(x.enviada)==='sim'?'yes':'no'}">${norm(x.enviada)==='sim'?'SIM':'NÃO'}</span></td><td class="center"><span class="yn ${norm(x.em_separacao)==='sim'?'yes':'no'}">${norm(x.em_separacao)==='sim'?'SIM':'NÃO'}</span></td><td class="center"><span class="yn ${norm(x.equip_separado)==='sim'?'yes':'no'}">${norm(x.equip_separado)==='sim'?'SIM':'NÃO'}</span></td><td class="center mono">${esc(dataLegivel(x.term_obra))}</td><td class="center mono">${esc(dataLegivel(x.entrada_ti))}</td><td class="center mono">${esc(dataLegivel(x.inauguracao))}</td><td><span class="badge ${badgeCrono(x.situacao_cronograma)}">${esc(x.situacao_cronograma||'-')}</span></td><td class="obs">${esc(x.observacao_ti||'-')}</td>${PODE_EDITAR?`<td class="center"><div class="row-actions"><button type="button" class="edit-btn" data-edit-id="${x.id}">Editar</button><button type="button" class="delete-btn" data-delete-id="${x.id}">Excluir</button></div></td>`:''}</tr>`;
+      return `<tr class="${sel?'selected':''}" data-id="${x.id}">${PODE_EDITAR?`<td class="center check-col"><input type="checkbox" class="row-check" value="${x.id}" data-id="${x.id}" ${sel?'checked':''}></td>`:''}<td class="mono">${esc(x.filial)}</td><td class="center"><span class="badge blue">${esc(x.bandeira||'-')}</span></td><td>${esc(x.descricao_filial||'-')}</td><td class="center mono">${esc(x.uf||'-')}</td><td><span class="badge muted">${esc(x.projeto||'-')}</span></td><td><span class="badge ${badgeStatus(x.status_filial)}">${esc(x.status_filial||'-')}</span></td><td class="center"><span class="yn ${norm(x.enviada)==='sim'?'yes':'no'}">${norm(x.enviada)==='sim'?'SIM':'NÃO'}</span></td><td class="center"><span class="yn ${norm(x.em_separacao)==='sim'?'yes':'no'}">${norm(x.em_separacao)==='sim'?'SIM':'NÃO'}</span></td><td class="center"><span class="yn ${norm(x.equip_separado)==='sim'?'yes':'no'}">${norm(x.equip_separado)==='sim'?'SIM':'NÃO'}</span></td><td class="center mono">${esc(dataLegivel(x.term_obra))}</td><td class="center mono">${esc(dataLegivel(x.entrada_ti))}</td><td class="center mono">${esc(dataLegivel(x.inauguracao))}</td><td><span class="badge ${badgeCrono(x.situacao_cronograma)}">${esc(x.situacao_cronograma||'-')}</span></td><td class="obs">${esc(x.observacao_ti||'-')}</td>${PODE_EDITAR?`<td class="center"><div class="row-actions"><a class="edit-btn" href="/expedicao?filial=${encodeURIComponent(x.filial)}" title="Conferir NF e patrimônio e dar baixa de expedição">Expedição / NF</a><button type="button" class="edit-btn" data-edit-id="${x.id}">Editar</button><button type="button" class="delete-btn" data-delete-id="${x.id}">Excluir</button></div></td>`:''}</tr>`;
     }).join('');
   }
   if(PODE_EDITAR){
@@ -446,6 +446,14 @@ document.getElementById('btn-delete-selected')?.addEventListener('click',excluir
 const editModal=document.getElementById('edit-modal');
 const editForm=document.getElementById('edit-form');
 const editMsg=document.getElementById('edit-status-msg');
+async function avisoInauguracaoExpedicao(filial){
+ try{
+   const r=await fetch('/api/expedicao/pendencias/'+encodeURIComponent(filial),{cache:'no-store'}),d=await r.json();
+   if(!r.ok)throw Error('Consulta indisponível');
+   if(d.pendente) return confirm('ATENÇÃO — Baixa de Expedição pendente para a filial '+filial+'\n\n'+d.mensagens.join('\n')+'\n\nA baixa de NF e patrimônio NÃO é obrigatória para inaugurar. Deseja continuar e marcar como inaugurada?');
+   return true;
+ }catch(e){return confirm('Não foi possível consultar NF e patrimônio. A inauguração não é bloqueada. Continuar mesmo assim?');}
+}
 const createForm=document.getElementById('create-form');
 const createMsg=document.getElementById('create-status-msg');
 function limparCadastroManual(){
@@ -460,6 +468,7 @@ createForm?.addEventListener('submit', async e=>{
   const payload={filial:document.getElementById('create-filial').value.trim(), bandeira:document.getElementById('create-bandeira').value.trim(), descricao_filial:document.getElementById('create-descricao').value.trim(), uf:document.getElementById('create-uf').value.trim(), projeto:document.getElementById('create-projeto').value.trim(), status_filial:document.getElementById('create-status').value.trim(), enviada:document.getElementById('create-enviada').value, em_separacao:document.getElementById('create-separacao').value, equip_separado:document.getElementById('create-equip').value, term_obra:document.getElementById('create-obra').value.trim(), entrada_ti:document.getElementById('create-ti').value.trim(), inauguracao:document.getElementById('create-inauguracao').value.trim(), observacao_ti:document.getElementById('create-observacao').value.trim()};
   const obrigatorios=[['filial','Filial'],['bandeira','Bandeira'],['descricao_filial','Descrição filial'],['uf','UF'],['projeto','Projeto'],['status_filial','Status filial']].filter(([k])=>!payload[k]);
   if(obrigatorios.length){ createMsg.textContent='Preencha: '+obrigatorios.map(x=>x[1]).join(', ')+'.'; createMsg.className='modal-status error'; return; }
+  if(norm(payload.status_filial)==='inaugurada' && !(await avisoInauguracaoExpedicao(payload.filial)))return;
   const save=document.getElementById('create-save'); save.disabled=true; createMsg.textContent='Salvando loja e sincronizando com Filiais...'; createMsg.className='modal-status';
   try{
     const r=await fetch('/api/acompanhamento-expansao/cadastrar', {method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':EDIT_CSRF}, body:JSON.stringify(payload)});
@@ -505,6 +514,8 @@ editForm.addEventListener('submit', async e=>{
   const id=Number(document.getElementById('edit-id').value); if(!id) return;
   const payload={filial:document.getElementById('edit-filial').value.trim(), bandeira:document.getElementById('edit-bandeira').value.trim(), descricao_filial:document.getElementById('edit-descricao').value.trim(), uf:document.getElementById('edit-uf').value.trim(), projeto:document.getElementById('edit-projeto').value.trim(), status_filial:document.getElementById('edit-status').value.trim(), link_rede:[...document.querySelectorAll('#edit-link-rede input[type="checkbox"]:checked')].map(cb=>cb.value).join(', '), mobiliario:document.getElementById('edit-mobiliario').value.trim(), enviada:document.getElementById('edit-enviada').value, em_separacao:document.getElementById('edit-separacao').value, equip_separado:document.getElementById('edit-equip').value, term_obra:document.getElementById('edit-obra').value.trim(), entrada_ti:document.getElementById('edit-ti').value.trim(), inauguracao:document.getElementById('edit-inauguracao').value.trim(), observacao_ti:document.getElementById('edit-observacao').value.trim()};
   if(!payload.filial){ editMsg.textContent='Informe a filial.'; editMsg.className='modal-status error'; return; }
+  const anteriorInaugurada=norm(dados.find(x=>Number(x.id)===id)?.status_filial)==='inaugurada';
+  if(norm(payload.status_filial)==='inaugurada'&&!anteriorInaugurada&&!(await avisoInauguracaoExpedicao(payload.filial)))return;
   const save=document.getElementById('edit-save'); save.disabled=true; editForm.classList.add('saving'); editMsg.textContent='Salvando alterações...'; editMsg.className='modal-status';
   try{
     const r=await fetch(`/api/acompanhamento-expansao/${id}`, {method:'PUT', headers:{'Content-Type':'application/json','X-CSRF-Token':EDIT_CSRF}, body:JSON.stringify(payload)});

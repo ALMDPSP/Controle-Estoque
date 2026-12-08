@@ -4045,3 +4045,52 @@ def resumo_operacional_cd(local=None, dias_parado=90):
         "ultimos_recebimentos": recebimentos,
         "inventarios_recentes": inventarios[:8],
     }
+
+
+# v11 — exclusões apenas da fila de Expedição; a loja e seus ativos permanecem intactos.
+def _garantir_exclusoes_expedicao(cur):
+    cur.execute("""CREATE TABLE IF NOT EXISTS expedicao_fila_excluida (
+        site_area TEXT NOT NULL DEFAULT 'expansao',
+        filial TEXT NOT NULL,
+        excluido_por TEXT,
+        excluido_em TEXT,
+        PRIMARY KEY (site_area, filial)
+    )""")
+
+
+def listar_exclusoes_expedicao():
+    conn = get_conn(); cur = get_cursor(conn)
+    try:
+        _garantir_exclusoes_expedicao(cur)
+        cur.execute(q("SELECT filial, excluido_por, excluido_em FROM expedicao_fila_excluida WHERE site_area=? ORDER BY filial"), (get_site_area(),))
+        linhas = [dict(row) for row in cur.fetchall()]
+        conn.commit()
+        return linhas
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close(); conn.close()
+
+
+def definir_exclusao_expedicao(filial, excluir, usuario):
+    codigo = str(filial or '').strip()
+    if not codigo or len(codigo)>64:
+        raise ValueError('Código de filial inválido.')
+    conn = get_conn(); cur = get_cursor(conn)
+    try:
+        _garantir_exclusoes_expedicao(cur)
+        if excluir:
+            # Repetir a exclusão é inofensivo e mantém o autor original da ação.
+            cur.execute(q('SELECT filial FROM expedicao_fila_excluida WHERE site_area=? AND filial=?'), (get_site_area(),codigo))
+            if cur.fetchone() is None:
+                cur.execute(q('INSERT INTO expedicao_fila_excluida (site_area,filial,excluido_por,excluido_em) VALUES (?,?,?,?)'),
+                            (get_site_area(),codigo,str(usuario or 'sistema'),datetime.now().strftime('%Y-%m-%d %H:%M:%S')))
+        else:
+            cur.execute(q('DELETE FROM expedicao_fila_excluida WHERE site_area=? AND filial=?'), (get_site_area(),codigo))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close(); conn.close()

@@ -2294,55 +2294,12 @@ def _kit_vinculado_filial(filial):
 
 
 def _ativar_filial_se_kit_real_completo(codigo_filial, usuario=None):
-    """Promove loja A inaugurar/Pendente para Ativa após a última baixa do Kit.
+    """v11: baixa e inauguração são decisões independentes.
 
-    A promoção usa exclusivamente unidades reais com Status=Enviado. O legado
-    só existe para lojas que já eram ativas antes desta regra.
+    Nunca altera o status da filial ou do Acompanhamento na conclusão da baixa.
+    A inauguração deve ser registrada explicitamente no Acompanhamento.
     """
-    codigo_filial = str(codigo_filial or "").strip()
-    if not codigo_filial:
-        return {"ativada": False, "motivo": "sem_filial"}
-    filial = db.buscar_filial_por_codigo(codigo_filial)
-    if not filial:
-        return {"ativada": False, "motivo": "filial_nao_encontrada"}
-    status_atual = str(filial.get("ativo") or "").strip()
-    if status_atual == "1":
-        return {"ativada": False, "motivo": "ja_ativa"}
-    if status_atual not in ("inaugurar", "pendente"):
-        return {"ativada": False, "motivo": "status_nao_elegivel"}
-    faltantes = _faltantes_kit_real_filial(codigo_filial)
-    if faltantes:
-        return {"ativada": False, "motivo": "kit_incompleto", "faltantes": faltantes}
-
-    db.atualizar_filial(
-        int(filial["id"]), str(filial.get("codigo") or ""), str(filial.get("nome") or ""),
-        str(filial.get("cidade") or ""), str(filial.get("uf") or ""), "1",
-        bandeira=filial.get("bandeira"), previsao_abertura=filial.get("previsao_abertura"),
-    )
-
-    # Mantém o Acompanhamento coerente: Kit completo por baixa = loja inaugurada/ativa.
-    try:
-        for acomp in db.listar_acompanhamento_expansao() or []:
-            if str(acomp.get("filial") or "").strip() != codigo_filial:
-                continue
-            if _normalizar_exec(acomp.get("status_filial")) == "inaugurada":
-                break
-            payload = dict(acomp)
-            payload["status_filial"] = "INAUGURADA"
-            db.atualizar_acompanhamento_expansao(int(acomp["id"]), payload, usuario or "sistema")
-            break
-    except Exception:
-        app.logger.exception("Falha ao sincronizar inauguração automática da filial %s", codigo_filial)
-
-    try:
-        db.registrar_movimentacao(
-            0, "ativacao_filial_kit_completo", "1", usuario or "sistema",
-            f"Filial {codigo_filial} promovida automaticamente para Ativa após completar o Kit padrão com baixas reais do Estoque.",
-            tabela="sistema",
-        )
-    except Exception:
-        app.logger.exception("Falha ao auditar ativação automática da filial %s", codigo_filial)
-    return {"ativada": True, "motivo": "kit_completo"}
+    return {"ativada": False, "motivo": "inauguracao_independente_da_expedicao"}
 
 
 def _dados_equipamentos_parque():
@@ -4390,7 +4347,10 @@ def api_cadastrar_acompanhamento_expansao():
         f"Nova loja cadastrada no Acompanhamento de Expansão · Filial {filial} · {descricao} · {projeto} · {status_filial}",
         tabela="sistema"
     )
-    return jsonify({"ok": True, "registro": registro, "filial_sincronizada": sync_filial, "baixa_inauguracao": baixa_inauguracao}), 201
+    _invalidar_cache_expedicao()
+    aviso_expedicao = (_pendencias_documentais_expedicao(filial) if _normalizar_exec(status_filial) == "inaugurada" else None)
+    return jsonify({"ok": True, "registro": registro, "filial_sincronizada": sync_filial,
+                    "baixa_inauguracao": baixa_inauguracao, "aviso_expedicao": aviso_expedicao}), 201
 
 
 @app.route("/api/acompanhamento-expansao/<int:registro_id>", methods=["PUT"])
@@ -4467,8 +4427,11 @@ def api_atualizar_acompanhamento_expansao(registro_id):
             f"Acompanhamento filial {filial} alterado · " + " | ".join(alteracoes[:10]), tabela="sistema"
         )
 
+    _invalidar_cache_expedicao()
     atualizado = db.buscar_acompanhamento_expansao_por_id(registro_id)
-    return jsonify({"ok": True, "registro": atualizado, "filial_sincronizada": sync_filial, "baixa_inauguracao": baixa_inauguracao})
+    aviso_expedicao = (_pendencias_documentais_expedicao(filial) if _normalizar_exec(payload.get("status_filial")) == "inaugurada" else None)
+    return jsonify({"ok": True, "registro": atualizado, "filial_sincronizada": sync_filial,
+                    "baixa_inauguracao": baixa_inauguracao, "aviso_expedicao": aviso_expedicao})
 
 
 @app.route("/api/acompanhamento-expansao/<int:registro_id>", methods=["DELETE"])
@@ -8415,7 +8378,19 @@ def _resumo_central_expedicao():
         kits_filiais = {}
 
     acomp_cache = {str(a.get("filial") or "").strip(): a for a in acompanhamento if str(a.get("filial") or "").strip()}
-    pendentes = [f for f in filiais if _status_filial_normalizado(f.get("ativo")) in ("inaugurar", "pendente")]
+    ocultas = {str(x.get("filial") or "").strip() for x in db.listar_exclusoes_expedicao()}
+    filiais_por_codigo = {str(f.get("codigo") or "").strip(): f for f in filiais}
+    # A origem única da fila é o Acompanhamento. Inclui inclusive inauguradas com
+    # baixa pendente, independentemente da situação na tabela de Filiais.
+    pendentes = []
+    for codigo, acomp in acomp_cache.items():
+        if codigo in ocultas:
+            continue
+        filial = dict(filiais_por_codigo.get(codigo) or {})
+        filial.setdefault("codigo", codigo)
+        filial.setdefault("nome", acomp.get("descricao_filial") or "")
+        filial.setdefault("uf", acomp.get("uf") or "")
+        pendentes.append(filial)
 
     # Índices de estoque preparados uma única vez.
     disp_codigo = {}
@@ -8510,6 +8485,8 @@ def _resumo_central_expedicao():
             "cidade": str(filial.get("cidade") or "").strip(),
             "uf": str(filial.get("uf") or a.get("uf") or "").strip().upper(),
             "status": _status_filial_normalizado(filial.get("ativo")),
+            "status_acompanhamento": str(a.get("status_filial") or "").strip(),
+            "inaugurada": _normalizar_exec(a.get("status_filial")) == "inaugurada",
             "projeto": str(a.get("projeto") or "").strip(),
             "term_obra": str(a.get("term_obra") or "").strip(),
             "entrada_ti": str(a.get("entrada_ti") or "").strip(),
@@ -8545,6 +8522,7 @@ def _resumo_central_expedicao():
     return {
         "gerado_em": datetime.now().strftime("%d/%m/%Y %H:%M"),
         "lojas": linhas,
+        "excluidas": db.listar_exclusoes_expedicao(),
         "resumo": {
             "lojas_pendentes": len(linhas),
             "capacidade_lojas": capacidade,
@@ -8553,6 +8531,61 @@ def _resumo_central_expedicao():
             "unidades_expansao": expansao_disponivel,
         },
     }
+
+
+
+def _pendencias_documentais_expedicao(codigo_filial, itens=None):
+    """Aviso não bloqueante; NF e patrimônio precisam existir nos itens enviados."""
+    codigo = str(codigo_filial or "").strip()
+    if itens is None:
+        itens = db.listar_itens() or []
+    enviados = [x for x in itens if str(x.get("filial_destino") or "").strip() == codigo
+                and _normalizar_exec(x.get("status")) == "enviado"]
+    sem_nf = sum(1 for x in enviados if not str(x.get("nf_saida") or "").strip())
+    sem_patrimonio = sum(1 for x in enviados if not str(x.get("nro_patrimonio") or "").strip())
+    mensagens = []
+    if not enviados:
+        mensagens.append("Nenhum equipamento possui baixa de expedição registrada para esta filial.")
+    else:
+        if sem_nf:
+            mensagens.append(f"{sem_nf} equipamento(s) enviado(s) sem número de nota fiscal de saída.")
+        if sem_patrimonio:
+            mensagens.append(f"{sem_patrimonio} equipamento(s) enviado(s) sem número de patrimônio.")
+    return {"filial": codigo, "enviados": len(enviados), "sem_nf": sem_nf,
+            "sem_patrimonio": sem_patrimonio, "pendente": bool(mensagens),
+            "mensagens": mensagens, "bloqueia_inauguracao": False}
+
+
+@app.route("/api/expedicao/pendencias/<codigo_filial>", methods=["GET"])
+@login_required
+def api_expedicao_pendencias_filial(codigo_filial):
+    return jsonify(_pendencias_documentais_expedicao(codigo_filial))
+
+
+@app.route("/api/expedicao/excluir/<codigo_filial>", methods=["POST"])
+@edit_required
+def api_excluir_loja_da_expedicao(codigo_filial):
+    if not _csrf_ok():
+        return jsonify({"erro":"Sessão expirada. Atualize a página."}), 400
+    if not any(str(a.get("filial") or "").strip() == codigo_filial for a in db.listar_acompanhamento_expansao()):
+        return jsonify({"erro":"A loja não está no Acompanhamento de Expansão."}), 404
+    db.definir_exclusao_expedicao(codigo_filial, True, session.get("username"))
+    _invalidar_cache_expedicao()
+    db.registrar_movimentacao(0,"exclusao_fila_expedicao","1",session.get("username"),
+        f"Filial {codigo_filial} removida apenas da fila de Expedição; histórico e Acompanhamento preservados.",tabela="sistema")
+    return jsonify({"ok":True,"filial":codigo_filial})
+
+
+@app.route("/api/expedicao/restaurar/<codigo_filial>", methods=["POST"])
+@edit_required
+def api_restaurar_loja_na_expedicao(codigo_filial):
+    if not _csrf_ok():
+        return jsonify({"erro":"Sessão expirada. Atualize a página."}), 400
+    db.definir_exclusao_expedicao(codigo_filial, False, session.get("username"))
+    _invalidar_cache_expedicao()
+    db.registrar_movimentacao(0,"restauracao_fila_expedicao","1",session.get("username"),
+        f"Filial {codigo_filial} restaurada na fila da Expedição.",tabela="sistema")
+    return jsonify({"ok":True,"filial":codigo_filial})
 
 
 @app.route("/api/expedicao/kit-filial/<codigo_filial>", methods=["GET"])
