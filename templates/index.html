@@ -574,6 +574,7 @@
   <button type="button" class="ui-btn ui-btn-import" id="abrir-importar">↑ Importar Excel</button>
   {% if site_area != 'estoque_cd' %}<a class="ui-btn ui-btn-primary" href="{{ url_for('pagina_expedicao') }}">⇩ Abrir Expedição</a>{% endif %}
   <a class="ui-btn ui-btn-secondary" href="{{ url_for('pagina_relatorios') }}">Central de Relatórios</a>
+  {% if is_admin and site_area == 'expansao' %}<a class="ui-btn ui-btn-danger" href="/gestao-dados#limpeza-expansao">Limpar Estoque Expansão</a>{% endif %}
 </div>
 {% endif %}
 
@@ -3475,6 +3476,21 @@ Todos receberão os ${Object.keys(campos).length} campo(s) informado(s).`;
   finally{ btn.disabled=false; btn.textContent=rotulo; }
 });
 
+async function solicitarExclusaoEstoque(url,method,dados={}){
+  const enviar=async liberar=>{
+    const res=await fetch(url,{method,headers:{'Content-Type':'application/json','X-CSRF-Token':{{ csrf_token|tojson }}},body:JSON.stringify({...dados,liberar_reservas:liberar})});
+    const corpo=await res.json().catch(()=>({erro:'Resposta inválida do servidor.'}));return {res,corpo};
+  };
+  let {res,corpo}=await enviar(false);
+  if(res.status===409&&corpo.codigo==='ITEM_RESERVADO'&&corpo.pode_liberar){
+    const lojas=[...new Set((corpo.reservas||[]).map(r=>String(r.filial)))].join(', ');
+    if(!confirm('Equipamento(s) reservado(s) para a(s) loja(s) '+lojas+'.\n\nExcluir os itens selecionados e liberar SOMENTE as reservas desses itens? O planejamento das lojas será recalculado. A ação ficará no histórico.'))return null;
+    ({res,corpo}=await enviar(true));
+  }
+  if(!res.ok)throw new Error(corpo.erro||'Erro ao excluir ('+res.status+').');
+  return corpo;
+}
+
 document.getElementById('btn-excluir-selecionados').addEventListener('click', async () => {
   const ids = Array.from(idsSelecionados);
   if(!ids.length) return;
@@ -3482,11 +3498,8 @@ document.getElementById('btn-excluir-selecionados').addEventListener('click', as
   const btn=document.getElementById('btn-excluir-selecionados');
   const rotulo=btn.textContent; btn.disabled=true; btn.textContent='Excluindo em lote...';
   try{
-    const res = await fetch('/api/itens/excluir-em-lote', {
-      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ids})
-    });
-    const corpo=await res.json().catch(()=>({}));
-    if(!res.ok) throw new Error(corpo.erro || `Erro do servidor (${res.status}).`);
+    const corpo=await solicitarExclusaoEstoque('/api/itens/excluir-em-lote','POST',{ids});
+    if(!corpo)return;
     idsSelecionados.clear(); selecaoTodosParaExclusao = false;
     await carregarItens();
     mostrarToast(`${corpo.excluidos||0} item(ns) excluído(s) em lote.`);
@@ -3495,23 +3508,19 @@ document.getElementById('btn-excluir-selecionados').addEventListener('click', as
 });
 
 async function excluirItem(id){
-  const it = itensCache.find(i => i.id === id);
-  if(!confirm(`Excluir o item ${it ? it.codigo : ''}?`)) return;
-  const res = await fetch(`/api/itens/${id}`, {method:'DELETE'});
-  if(res.ok){
-    const corpo = await res.json();
-    const itemExcluido = corpo.item;
-    carregarItens();
-    mostrarToast(`Item ${itemExcluido.codigo} excluído.`, async () => {
-      await fetch('/api/itens/restaurar', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(itemExcluido)
-      });
+  const it=itensCache.find(i=>i.id===id);
+  if(!confirm(`Excluir o item ${it?it.codigo:''}?`))return;
+  try{
+    const corpo=await solicitarExclusaoEstoque(`/api/itens/${id}`,'DELETE');
+    if(!corpo)return;
+    const itemExcluido=corpo.item;
+    await carregarItens();
+    mostrarToast(`Item ${itemExcluido.codigo} excluído.`,async()=>{
+      const res=await fetch('/api/itens/restaurar',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':{{ csrf_token|tojson }}},body:JSON.stringify(itemExcluido)});
+      if(!res.ok){alert('Não foi possível restaurar o item.');return}
+      await carregarItens();
     });
-  } else {
-    alert('Erro ao excluir item.');
-  }
+  }catch(e){alert(e.message||'Erro ao excluir item.')}
 }
 
 // ---------------------------------------------------------------------

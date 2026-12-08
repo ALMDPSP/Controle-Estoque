@@ -2117,7 +2117,37 @@ def excluir_itens_em_lote(ids):
         cur.close(); conn.close()
 
 
-def excluir_itens_em_lote_auditado(ids, usuario):
+class ReservaEstoqueError(ValueError):
+    def __init__(self,reservas):
+        self.reservas=reservas
+        filiais=', '.join(sorted({str(r['filial']) for r in reservas}))
+        super().__init__('Equipamentos reservados para a(s) loja(s) '+filiais+'. Libere a reserva no Acompanhamento ou solicite a exclusão administrativa confirmada.')
+
+
+def _reservas_dos_itens(cur,ids=None):
+    params=[get_site_area()]
+    filtro=''
+    if ids is not None:
+        if not ids:return []
+        filtro=' AND i.id IN ('+','.join('?' for _ in ids)+')';params.extend(ids)
+    cur.execute(q('SELECT r.* FROM expansao_reservas r JOIN itens i ON i.id=r.item_id WHERE i.site_area=?'+filtro+' ORDER BY r.item_id'),tuple(params))
+    return [dict(r) for r in cur.fetchall()]
+
+
+def _liberar_reservas_para_exclusao(cur,reservas,usuario,motivo):
+    # Called within the same transaction as deletion, with affected stock locked.
+    from expansao_gestao import evento
+    from collections import defaultdict
+    import sys
+    por_filial=defaultdict(list)
+    for reserva in reservas:
+        cur.execute(q('DELETE FROM expansao_reservas WHERE item_id=?'),(reserva['item_id'],))
+        por_filial[str(reserva['filial'])].append(reserva)
+    for filial,antes in por_filial.items():
+        evento(sys.modules[__name__],cur,filial,'liberacao_reserva_exclusao',antes,{'reservas':[],'motivo':motivo},usuario)
+
+
+def excluir_itens_em_lote_auditado(ids, usuario, liberar_reservas=False):
     """Exclui vários itens em uma única transação e grava a auditoria em lote.
 
     Evita abrir uma conexão por item, o que causava timeout no Render quando o
@@ -2136,11 +2166,17 @@ def excluir_itens_em_lote_auditado(ids, usuario):
 
     conn = get_conn(); cur = get_cursor(conn)
     try:
+        if not IS_PG:cur.execute('BEGIN IMMEDIATE')
         placeholders = ", ".join(["?"] * len(ids_limpos))
-        cur.execute(q(f"SELECT id, codigo, qtde FROM itens WHERE id IN ({placeholders}) AND site_area = ?"), tuple(ids_limpos) + (get_site_area(),))
+        lock=' FOR UPDATE' if IS_PG else ''
+        cur.execute(q(f"SELECT * FROM itens WHERE id IN ({placeholders}) AND site_area = ? ORDER BY id{lock}"), tuple(ids_limpos) + (get_site_area(),))
         encontrados = [dict(r) for r in cur.fetchall()]
         encontrados_ids = {int(r.get("id") or 0) for r in encontrados}
         nao_encontrados = [i for i in ids_limpos if i not in encontrados_ids]
+
+        reservas=_reservas_dos_itens(cur,sorted(encontrados_ids))
+        if reservas and not liberar_reservas:raise ReservaEstoqueError(reservas)
+        if reservas:_liberar_reservas_para_exclusao(cur,reservas,usuario,'Exclusão administrativa de itens confirmada')
 
         agora = datetime.now().strftime("%Y-%m-%d %H:%M")
         movimentos = [
@@ -4109,8 +4145,19 @@ def previa_limpeza_expansao():
         acomp=int(cur.fetchone()['total'] or 0)
         cur.execute(q("SELECT COUNT(*) AS total FROM expedicao_fila_excluida WHERE site_area=?"), ('expansao',))
         excl=int(cur.fetchone()['total'] or 0)
+        reservas=_reservas_dos_itens(cur)
+        cur.execute(q('SELECT codigo,descricao,qtde,status FROM itens WHERE site_area=? ORDER BY codigo,descricao'),('expansao',))
+        grupos={}
+        for row in cur.fetchall():
+            chave=(row['codigo'],row['descricao'])
+            grupo=grupos.setdefault(chave,{'codigo':chave[0],'descricao':chave[1],'registros':0,'unidades':0})
+            grupo['registros']+=1
+            if str(row['status'] or '').strip().lower()!='enviado':
+                try:grupo['unidades']+=max(0,float(str(row['qtde'] or 0).replace(',','.')))
+                except (ValueError,TypeError):pass
+        produtos=list(grupos.values())
         conn.commit()
-        return {'itens_estoque_expansao':total,'registros_acompanhamento':acomp,'filiais_ja_ocultas':excl}
+        return {'itens_estoque_expansao':total,'registros_acompanhamento':acomp,'filiais_ja_ocultas':excl,'reservas_vinculadas':len(reservas),'produtos':produtos}
     except Exception:
         conn.rollback(); raise
     finally:
@@ -4126,6 +4173,8 @@ def zerar_fila_e_estoque_expansao(usuario):
         raise ValueError('Não é permitido executar fora de Expansão.')
     conn=get_conn(); cur=get_cursor(conn)
     try:
+        if IS_PG:cur.execute('LOCK TABLE itens IN SHARE ROW EXCLUSIVE MODE')
+        else:cur.execute('BEGIN IMMEDIATE')
         _garantir_exclusoes_expedicao(cur)
         cur.execute(q("SELECT DISTINCT TRIM(filial) AS filial FROM acompanhamento_expansao WHERE filial IS NOT NULL AND TRIM(filial)<>''"))
         codigos=[str(row['filial']) for row in cur.fetchall()]
@@ -4138,12 +4187,14 @@ def zerar_fila_e_estoque_expansao(usuario):
                         ('expansao',codigo,str(usuario or 'administrador'),agora))
         cur.execute(q('SELECT COUNT(*) AS total FROM itens WHERE site_area=?'), ('expansao',))
         total=int(cur.fetchone()['total'] or 0)
+        reservas=_reservas_dos_itens(cur)
+        _liberar_reservas_para_exclusao(cur,reservas,usuario,'Limpeza administrativa de Expansão confirmada')
         cur.execute(q('DELETE FROM itens WHERE site_area=?'), ('expansao',))
         observacao=f'Limpeza administrativa: {total} registros do Estoque Expansão excluídos e {len(novos)} filiais removidas da fila de Expedição ({len(codigos)} filiais no Acompanhamento). Cadastros e Estoque CD preservados.'
         cur.execute(q('INSERT INTO movimentacoes (item_id,tipo,quantidade,usuario,data_hora,observacao,site_area) VALUES (?,?,?,?,?,?,?)'),
                     (0,'limpeza_administrativa_expansao',str(total),str(usuario or 'administrador'),agora,observacao,'expansao'))
         conn.commit()
-        return {'ok':True,'itens_excluidos':total,'filiais_ocultadas_agora':len(novos),'filiais_ocultadas_total':len(codigos)}
+        return {'ok':True,'itens_excluidos':total,'reservas_liberadas':len(reservas),'filiais_ocultadas_agora':len(novos),'filiais_ocultadas_total':len(codigos)}
     except Exception:
         conn.rollback(); raise
     finally:

@@ -69,8 +69,8 @@ import qrcode
 import db
 
 app = Flask(__name__)
-APP_VERSION = "v2.4.1"
-APP_BUILD = "2026-10-24-v2.4.1"
+APP_VERSION = "v2.4.2"
+APP_BUILD = "2026-12-08-v13-reservas"
 _DASHBOARD_CACHE = {}
 _EXPEDICAO_CACHE = {}
 
@@ -2686,7 +2686,11 @@ def api_executar_limpeza_expansao():
         return jsonify({'erro':'Digite ZERAR EXPANSAO para confirmar.'}), 400
     if dados.get('backup_confirmado') is not True:
         return jsonify({'erro':'Confirme que salvou um backup antes de executar.'}), 400
-    resultado=db.zerar_fila_e_estoque_expansao(session.get('username'))
+    try:
+        resultado=db.zerar_fila_e_estoque_expansao(session.get('username'))
+    except Exception:
+        app.logger.exception('Falha na limpeza de Expansão; transação revertida')
+        return jsonify({'erro':'A limpeza não foi concluída. Nenhum item ou reserva foi alterado. Atualize a página e tente novamente.'}),500
     _invalidar_cache_expedicao()
     _DASHBOARD_CACHE.clear()
     return jsonify(resultado)
@@ -9995,13 +9999,20 @@ def api_editar_itens_em_lote():
 @app.route("/api/itens/<int:item_id>", methods=["DELETE"])
 @edit_required
 def api_excluir(item_id):
-    item = db.buscar_item_por_id(item_id)
-    if not item:
-        return jsonify({"erro": "Item não encontrado."}), 404
-    db.excluir_item(item_id)
-    db.registrar_movimentacao(item_id, "exclusao", item.get("qtde"), session.get("username"),
-                               f"Item {item.get('codigo')} excluído")
-    return jsonify({"ok": True, "item": item})
+    if not _csrf_ok():return jsonify({'erro':'Sessão expirada. Atualize a página.'}),400
+    dados=request.get_json(silent=True) or {}
+    liberar=dados.get('liberar_reservas') is True
+    if liberar and session.get('role')!='admin':return jsonify({'erro':'Apenas administradores podem excluir liberando reservas.'}),403
+    try:
+        excluidos,_=db.excluir_itens_em_lote_auditado([item_id],session.get('username'),liberar_reservas=liberar)
+    except db.ReservaEstoqueError as exc:
+        return jsonify({'erro':str(exc),'codigo':'ITEM_RESERVADO','reservas':exc.reservas,'pode_liberar':session.get('role')=='admin'}),409
+    except Exception:
+        app.logger.exception('Erro ao excluir item %s',item_id)
+        return jsonify({'erro':'Não foi possível excluir o item. Nenhuma alteração foi aplicada.'}),500
+    if not excluidos:return jsonify({'erro':'Item não encontrado.'}),404
+    _invalidar_cache_expedicao();_DASHBOARD_CACHE.clear()
+    return jsonify({'ok':True,'item':excluidos[0]})
 
 
 @app.route("/api/itens/restaurar", methods=["POST"])
@@ -10021,15 +10032,21 @@ def api_restaurar():
 @app.route("/api/itens/excluir-em-lote", methods=["POST"])
 @edit_required
 def api_excluir_em_lote():
+    if not _csrf_ok():return jsonify({'erro':'Sessão expirada. Atualize a página.'}),400
     dados = request.get_json(silent=True) or {}
     ids = dados.get("ids") or []
     if not isinstance(ids, list) or not ids:
         return jsonify({"erro": "Nenhum item selecionado."}), 400
+    liberar=dados.get('liberar_reservas') is True
+    if liberar and session.get('role')!='admin':return jsonify({'erro':'Apenas administradores podem excluir liberando reservas.'}),403
     try:
-        excluidos, nao_encontrados = db.excluir_itens_em_lote_auditado(ids, session.get("username"))
+        excluidos, nao_encontrados = db.excluir_itens_em_lote_auditado(ids, session.get("username"),liberar_reservas=liberar)
+    except db.ReservaEstoqueError as exc:
+        return jsonify({'erro':str(exc),'codigo':'ITEM_RESERVADO','reservas':exc.reservas,'pode_liberar':session.get('role')=='admin'}),409
     except Exception:
         app.logger.exception("Erro na exclusão em massa do Estoque")
         return jsonify({"erro": "Não foi possível excluir os itens selecionados. Tente novamente."}), 500
+    _invalidar_cache_expedicao();_DASHBOARD_CACHE.clear()
     return jsonify({"ok": True, "excluidos": len(excluidos), "nao_encontrados": nao_encontrados})
 
 
