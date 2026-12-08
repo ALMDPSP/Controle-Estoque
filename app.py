@@ -69,8 +69,8 @@ import qrcode
 import db
 
 app = Flask(__name__)
-APP_VERSION = "v2.4.2"
-APP_BUILD = "2026-12-08-v13-reservas"
+APP_VERSION = "v2.4.3"
+APP_BUILD = "2026-12-08-v14-expedicao-integrada"
 _DASHBOARD_CACHE = {}
 _EXPEDICAO_CACHE = {}
 
@@ -974,12 +974,16 @@ def index():
 @app.route("/expedicao")
 @page_role_required("admin", "gestor", "operador")
 def pagina_expedicao():
-    return render_template(
-        "expedicao.html",
-        username=session.get("username"),
-        role=session.get("role") or "user",
-        is_admin=session.get("role") == "admin",
-    )
+    return redirect(url_for('pagina_acompanhamento_expansao',filial=request.args.get('filial',''),expedicao='1'))
+
+
+@app.route('/acompanhamento-expansao/expedicao/<codigo_filial>')
+@page_role_required('admin','gestor','operador')
+def expedicao_popup(codigo_filial):
+    if db.get_site_area()!='expansao':return 'Expedição disponível somente em Expansão.',403
+    if not _loja_acompanhada(codigo_filial):return 'Loja não encontrada no Acompanhamento de Expansão.',404
+    return render_template('expedicao.html',username=session.get('username'),role=session.get('role'),is_admin=session.get('role')=='admin',embedded=True,filial_popup=codigo_filial)
+
 
 
 @app.route("/dashboard")
@@ -8289,11 +8293,17 @@ def _identificacao_item_completa(item):
     return all(str((item or {}).get(campo) or "").strip() for campo in ("nro_imobilizado", "nro_serie", "nro_patrimonio"))
 
 
+def _loja_acompanhada(codigo):
+    return next((r for r in db.listar_acompanhamento_expansao() if str(r.get('filial') or '').strip()==str(codigo).strip()),None)
+
+
 def _dados_baixa_rapida_filial(codigo_filial, filial_cache=None, itens_cache=None, kit_cache=None, acompanhamento_cache=None):
     codigo_filial = str(codigo_filial or "").strip()
     filial = (filial_cache or {}).get(codigo_filial) if filial_cache is not None else db.buscar_filial_por_codigo(codigo_filial)
     if not filial:
-        return None, "Filial não encontrada."
+        acomp=_loja_acompanhada(codigo_filial)
+        if not acomp:return None,'Filial não encontrada.'
+        filial={'codigo':codigo_filial,'nome':acomp.get('descricao_filial',''),'uf':acomp.get('uf',''),'ativo':'inaugurar'}
     status = _status_filial_normalizado(filial.get("ativo"))
     kit_base = kit_cache if kit_cache is not None else (db.listar_kit_padrao_loja() or [])
     kit, kit_personalizado = _kit_efetivo_filial(codigo_filial, kit_base)
@@ -8834,6 +8844,8 @@ def api_expedicao_resumo():
 @app.route("/api/baixa-rapida/filial/<codigo_filial>", methods=["GET"])
 @edit_required
 def api_baixa_rapida_filial(codigo_filial):
+    if db.get_site_area()!='expansao':return jsonify({'erro':'Selecione o ambiente Expansão.'}),403
+    if not _loja_acompanhada(codigo_filial):return jsonify({'erro':'Loja não cadastrada no Acompanhamento de Expansão.'}),404
     dados, erro = _dados_baixa_rapida_filial(codigo_filial)
     if erro:
         return jsonify({"erro": erro}), 404 if "não encontrada" in erro.lower() else 400
@@ -8961,12 +8973,25 @@ def api_baixa_rapida_importar_preenchimento():
 @app.route("/api/baixa-rapida/confirmar", methods=["POST"])
 @edit_required
 def api_baixa_rapida_confirmar():
+    if not _csrf_ok():return jsonify({'erro':'Sessão expirada. Atualize a página.'}),400
+    if db.get_site_area()!='expansao':return jsonify({'erro':'Selecione o ambiente Expansão.'}),403
     payload = request.get_json(silent=True) or {}
     codigo_filial = str(payload.get("filial_destino") or "").strip()
     nf_saida = str(payload.get("nf_saida") or "").strip()
     data_saida = str(payload.get("data_saida") or "").strip()
     vd_loja = str(payload.get("vd_loja") or "").strip()
     selecionados = list(payload.get("itens") or [])
+    solicitacao=str(payload.get('solicitacao') or '')
+    if solicitacao and not re.fullmatch(r'[A-Za-z0-9_-]{16,80}',solicitacao):return jsonify({'erro':'Identificação de envio inválida. Reabra a expedição.'}),400
+    if solicitacao:
+        conn=db.get_conn();cur=db.get_cursor(conn)
+        try:
+            cur.execute(db.q('SELECT * FROM expedicao_confirmacoes WHERE chave=?'),(solicitacao,))
+            recibo=cur.fetchone()
+        finally:cur.close();conn.close()
+        if recibo:
+            if recibo['filial']!=codigo_filial or recibo['usuario']!=(session.get('username') or 'sistema'):return jsonify({'erro':'Confirmação de outra operação.'}),409
+            return jsonify(ok=True,repetido=True,**json.loads(recibo['resultado']))
 
     faltantes_cabecalho = []
     if not codigo_filial: faltantes_cabecalho.append("Filial / destino")
@@ -8977,14 +9002,9 @@ def api_baixa_rapida_confirmar():
     if not selecionados:
         return jsonify({"erro": "Selecione pelo menos um equipamento para a baixa."}), 400
 
-    filial = db.buscar_filial_por_codigo(codigo_filial)
-    if not filial:
-        return jsonify({"erro": "Filial não encontrada."}), 404
-    status_filial = _status_filial_normalizado(filial.get("ativo"))
-    if status_filial not in ("inaugurar", "pendente"):
-        return jsonify({
-            "erro": "A Baixa Rápida por Kit é destinada às lojas A inaugurar/Pendentes. Para loja ativa ou inativa, use a Baixa de estoque individual/avançada."
-        }), 400
+    if not _loja_acompanhada(codigo_filial):return jsonify({'erro':'Loja não cadastrada no Acompanhamento de Expansão.'}),404
+    try:datetime.strptime(data_saida,'%Y-%m-%d')
+    except ValueError:return jsonify({'erro':'Informe uma data de saída válida.'}),400
 
     ids = []
     payload_por_id = {}
@@ -9045,10 +9065,20 @@ def api_baixa_rapida_confirmar():
             "nro_patrimonio": str(combinado.get("nro_patrimonio") or "").strip(),
         })
 
+    def validar_lote_atual(cur,encontrados):
+        cur.execute(db.q('SELECT * FROM itens WHERE site_area=?'),(db.get_site_area(),))
+        atuais=[dict(r) for r in cur.fetchall()]
+        necessidades=[{'kit':k,'restante':int(k.get('faltam') or 0)} for k in _faltantes_kit_real_filial(codigo_filial,itens_estoque=atuais,kit=kit)]
+        for item in encontrados.values():
+            if _normalizar_exec(item.get('tipo_estoque'))!='expansao':raise ValueError('O tipo de estoque mudou. Atualize os equipamentos.')
+            encaixe=next((n for n in necessidades if n['restante']>0 and _equipamento_combina_kit(item,n['kit'])),None)
+            if not encaixe:raise ValueError('O Kit da loja já foi atendido por outro envio. Atualize a expedição.')
+            encaixe['restante']-=1
+
     try:
         resultado = db.baixar_itens_para_filial_em_lote(
             para_baixar, codigo_filial, nf_saida, data_saida, vd_loja,
-            session.get("username") or "sistema",
+            session.get("username") or "sistema",validar_lote=validar_lote_atual,solicitacao=solicitacao,
         )
     except ValueError as exc:
         return jsonify({"erro": str(exc)}), 409
@@ -9056,12 +9086,9 @@ def api_baixa_rapida_confirmar():
         app.logger.exception("Falha na baixa rápida para filial %s", codigo_filial)
         return jsonify({"erro": "Não foi possível concluir a baixa rápida. Nenhum item do lote foi confirmado."}), 500
 
-    ativacao = {"ativada": False}
-    try:
-        ativacao = _ativar_filial_se_kit_real_completo(codigo_filial, session.get("username"))
-    except Exception:
-        app.logger.exception("Falha ao verificar ativação da filial %s após baixa rápida", codigo_filial)
-
+    # Dispatch and inauguration are independent operations.
+    ativacao={'ativada':False}
+    _DASHBOARD_CACHE.clear()
     _invalidar_cache_expedicao()
     dados_depois, _ = _dados_baixa_rapida_filial(codigo_filial)
     return jsonify({

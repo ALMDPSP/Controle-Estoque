@@ -1795,7 +1795,7 @@ def atualizar_item(item_id, novos_dados):
         cur.close(); conn.close()
 
 
-def baixar_itens_para_filial_em_lote(lista_itens, filial_destino, nf_saida, data_saida, vd_loja, usuario):
+def baixar_itens_para_filial_em_lote(lista_itens, filial_destino, nf_saida, data_saida, vd_loja, usuario, validar_lote=None, solicitacao=""):
     """Baixa várias unidades do Estoque em uma única transação.
 
     Cada item precisa existir, ainda possuir saldo e ter os três identificadores
@@ -1820,8 +1820,18 @@ def baixar_itens_para_filial_em_lote(lista_itens, filial_destino, nf_saida, data
     conn = get_conn()
     cur = get_cursor(conn)
     try:
+        if not IS_PG:cur.execute('BEGIN IMMEDIATE')
+        # Serializes saves for the same store, and follows reservation lock order.
+        cur.execute(q('SELECT id FROM acompanhamento_expansao WHERE filial=? ORDER BY id'+(' FOR UPDATE' if IS_PG else '')),(filial_destino,))
+        if not cur.fetchall():raise ValueError('A loja não está mais no Acompanhamento de Expansão.')
+        if solicitacao:
+            cur.execute(q('SELECT * FROM expedicao_confirmacoes WHERE chave=?'),(solicitacao,))
+            recibo=cur.fetchone()
+            if recibo:
+                if recibo['filial']!=filial_destino or recibo['usuario']!=usuario:raise ValueError('Confirmação de outra operação. Reabra a expedição.')
+                return {**json.loads(recibo['resultado']),'repetido':True}
         placeholders = ", ".join(["?"] * len(ids))
-        sql = f"SELECT * FROM itens WHERE id IN ({placeholders}) AND site_area = ?"
+        sql = f"SELECT * FROM itens WHERE id IN ({placeholders}) AND site_area = ? ORDER BY id"
         if IS_PG:
             sql += " FOR UPDATE"
         cur.execute(q(sql), tuple(ids) + (get_site_area(),))
@@ -1830,6 +1840,9 @@ def baixar_itens_para_filial_em_lote(lista_itens, filial_destino, nf_saida, data
         if ausentes:
             raise ValueError("Equipamento(s) não encontrado(s): " + ", ".join(ausentes) + ".")
 
+        if validar_lote:validar_lote(cur,encontrados)
+        reservas={int(r['item_id']):r for r in _reservas_dos_itens(cur,ids)}
+        if any(str(r['filial'])!=str(filial_destino) for r in reservas.values()):raise ValueError('Um equipamento está reservado para outra loja. Atualize os dados.')
         agora = datetime.now().strftime("%Y-%m-%d %H:%M")
         atualizados = []
         for item_id in ids:
@@ -1838,7 +1851,7 @@ def baixar_itens_para_filial_em_lote(lista_itens, filial_destino, nf_saida, data
                 saldo = float(atual.get("qtde") or 0)
             except (TypeError, ValueError):
                 saldo = 0
-            if saldo <= 0 or str(atual.get("status") or "").strip().lower() == "enviado":
+            if saldo < 1 or str(atual.get("status") or "").strip().lower() == "enviado":
                 raise ValueError(f"O equipamento ID {item_id} não está mais disponível no estoque.")
 
             enviado = payload_por_id[item_id]
@@ -1854,6 +1867,22 @@ def baixar_itens_para_filial_em_lote(lista_itens, filial_destino, nf_saida, data
                     f"Equipamento ID {item_id}: preencha " + ", ".join(faltantes) + "."
                 )
 
+            # A stock row may contain a lot. Send one physical unit and keep its remainder.
+            if saldo>1:
+                reserva=reservas.get(item_id)
+                if reserva:
+                    cur.execute(q('DELETE FROM expansao_reservas WHERE item_id=?'),(item_id,))
+                cur.execute(q('UPDATE itens SET qtde=?,atualizado_por=?,atualizado_em=? WHERE id=? AND site_area=?'),(str(saldo-1),usuario,agora,item_id,get_site_area()))
+                if reserva:
+                    cur.execute(q('INSERT INTO expansao_reservas(item_id,filial,quantidade,criado_por,criado_em) VALUES(?,?,?,?,?)'),(item_id,reserva['filial'],max(1,int(saldo-1)),reserva['criado_por'],reserva['criado_em']))
+                    from expansao_gestao import evento
+                    import sys
+                    evento(sys.modules[__name__],cur,filial_destino,'reserva_consumida_parcial',reserva,{'item_id':item_id,'quantidade_restante':saldo-1},usuario)
+                copia={k:v for k,v in atual.items() if k!='id'}
+                copia.update(qtde='0',status='Enviado',filial_destino=filial_destino,nf_saida=nf_saida,data_saida=data_saida,nro_imobilizado=nro_imobilizado,nro_serie=nro_serie,nro_patrimonio=nro_patrimonio,atualizado_por=usuario,atualizado_em=agora)
+                campos=list(copia);sql='INSERT INTO itens ('+','.join(campos)+') VALUES ('+','.join('?' for _ in campos)+')'
+                cur.execute(q(sql+(' RETURNING id' if IS_PG else '')),tuple(copia.values()))
+                item_id=cur.fetchone()['id'] if IS_PG else cur.lastrowid
             cur.execute(q("""
                 UPDATE itens
                    SET qtde = ?, status = ?, nf_saida = ?, data_saida = ?,
@@ -1875,12 +1904,14 @@ def baixar_itens_para_filial_em_lote(lista_itens, filial_destino, nf_saida, data
             )
             cur.execute(q(
                 "INSERT INTO movimentacoes (item_id, tipo, quantidade, usuario, data_hora, observacao, tabela, site_area) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)"
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
             ), (item_id, "saida", "1", usuario, agora, obs, "itens", get_site_area()))
             atualizados.append(item_id)
 
+        resultado={"atualizados":len(atualizados),"ids":atualizados}
+        if solicitacao:cur.execute(q('INSERT INTO expedicao_confirmacoes(chave,filial,usuario,resultado) VALUES(?,?,?,?)'),(solicitacao,filial_destino,usuario,json.dumps(resultado)))
         conn.commit()
-        return {"atualizados": len(atualizados), "ids": atualizados}
+        return resultado
     except Exception:
         conn.rollback()
         raise

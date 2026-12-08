@@ -66,6 +66,7 @@ def migrar(db):
         cur.execute('CREATE TABLE IF NOT EXISTS expansao_eventos (id TEXT PRIMARY KEY, filial TEXT NOT NULL, tipo TEXT NOT NULL, antes TEXT, depois TEXT, usuario TEXT, criado_em TEXT)')
         cur.execute('CREATE INDEX IF NOT EXISTS idx_exp_eventos_filial ON expansao_eventos(filial,criado_em)')
         cur.execute('CREATE TABLE IF NOT EXISTS expansao_reservas (item_id INTEGER PRIMARY KEY, filial TEXT NOT NULL, quantidade INTEGER NOT NULL, criado_por TEXT, criado_em TEXT)')
+        cur.execute('CREATE TABLE IF NOT EXISTS expedicao_confirmacoes (chave TEXT PRIMARY KEY, filial TEXT NOT NULL, usuario TEXT NOT NULL, resultado TEXT NOT NULL)')
         cur.execute('CREATE INDEX IF NOT EXISTS idx_exp_reservas_filial ON expansao_reservas(filial)')
         # Protege todas as rotas de alteração, importação e exclusão do estoque.
         if db.IS_PG:
@@ -166,7 +167,7 @@ def migrar(db):
 def backup_dados(db):
     saida = {"versao": 1, "gerado_em": agora()}
     with transacao(db) as (_, cur):
-        for tabela in ("acompanhamento_expansao", "expansao_planos", "expansao_reservas", "expansao_eventos", "expansao_operacao", "expansao_evidencias"):
+        for tabela in ("acompanhamento_expansao", "expansao_planos", "expansao_reservas", "expansao_eventos", "expansao_operacao", "expansao_evidencias", "expedicao_confirmacoes"):
             cur.execute("SELECT * FROM " + tabela)
             saida[tabela] = [dict(r) for r in cur.fetchall()]
     return saida
